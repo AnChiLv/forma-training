@@ -1,5 +1,13 @@
 /* Forma anatomy reader */
-.bar nav{gap:clamp(16px,1.75vw,27px)}
+.bar nav{gap:clamp(14px,calc(3vw - 20px),20px)}
+.bar .navbtn{white-space:nowrap}
+.navbtn[data-id=anatomy]{font-weight:630}
+.navbtn[data-id=anatomy] .icon{color:var(--blue);fill:#e7efff;stroke-width:2}
+.navbtn[data-id=anatomy].active .icon{fill:#d9e5ff}
+@media(min-width:1500px){.bar nav{gap:26px}}
+@media(min-width:761px) and (max-width:1249px){
+ .bar .profilebtn>span:not(.avatar),.bar .profilebtn>.icon{display:none}
+}
 .mx{--mxLine:#e4e8f0;--mxBlue:#1948d2;--mxTint:#edf3ff;--mxPad:clamp(18px,2vw,26px)}
 .mx h1,.mx h2,.mx h3{letter-spacing:-.025em}
 .mx p,.mxShow p{font-size:1rem;line-height:1.75;color:#49546a}
@@ -113,14 +121,18 @@
 .mxFilter input{font-size:16px}
 
 @media(max-width:1090px){
- .bar nav{gap:13px}.bar .navbtn{font-size:13.5px;gap:4px}
+ .bar nav{gap:clamp(13px,calc(6vw - 45px),20px)}.bar .navbtn{font-size:14px;gap:4px}
  .mxSplit{grid-template-columns:213px minmax(0,1fr);gap:13px}
  .mxHeroGrid{grid-template-columns:1fr 1fr;gap:18px}
  .mxHeroGrid .mxSwitch button{padding:6px}
  .mxLower,.mxLower>div{gap:12px}
 }
+@media(min-width:761px) and (max-width:1010px){
+ .navcompact{display:inline}.navfull{display:none}.bar nav{gap:clamp(12px,calc(8vw - 49px),29px)}
+ .bar .navbtn[data-id=anatomy] .navfull{display:inline}
+ .bar .navbtn[data-id=anatomy] .navcompact{display:none}
+}
 @media(min-width:761px) and (max-width:955px){
- .navcompact{display:inline}.navfull{display:none}.bar nav{gap:21px}.bar .navbtn{font-size:14px}
  .mxHeroGrid{grid-template-columns:1fr}
  .mxCanvas{height:320px}
  .mxBar h1{font-size:25px}
@@ -130,6 +142,7 @@
 @media(max-width:760px){
  .bar nav{gap:0}
  .bar .navbtn{font-size:13px;min-width:0;gap:3px}
+ .navbtn[data-id=anatomy] .navcompact{font-size:14px;line-height:1.35;font-weight:720}
  .mxBar{display:block;margin-bottom:13px}
  .mxBar h1{font-size:23px;margin-bottom:12px}
  .mxSwitch.mxTabs button{font-size:14px;padding:7px 4px;min-height:37px}

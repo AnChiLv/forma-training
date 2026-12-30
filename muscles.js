@@ -146,10 +146,9 @@ function keepInView(){
 const redraw=()=>{
  const area=$('#mxContent');if(area){area.innerHTML=body();keepInView()}
 };
-const navItems=[['','肌肉图鉴'],['explore','3D 解剖'],['teams','动作配合'],['layers','筋膜分层'],['relief','紧张与放松']];
+const navItems=[['','肌肉图鉴'],['plates','平面图版'],['teams','动作配合'],['layers','筋膜分层'],['relief','紧张与放松']];
 function body(){
  switch(getPart()){
- case 'explore':return Volume.page();
  case 'plates':return Dissection.page();
  case 'teams':return BodyLab.pageContent()+teamView();
  case 'layers':return Tissue.layers(citations);
@@ -157,6 +156,7 @@ function body(){
  default:return atlasPage();
  }
 }
+pages.anatomy=()=>'<div class="mx avLanding">'+Volume.page()+'</div>';
 pages.muscles=()=>{
  const part=getPart();
  if(Object.hasOwn(entries,part)&&selected!==part){
@@ -165,9 +165,9 @@ pages.muscles=()=>{
   if(activeGroup!==-1&&groupFor(selected)!==activeGroup||filter&&entries[selected].layer!==filter)resetFilters()
  }
  requestAnimationFrame(keepInView);
- const tab=part==='plates'?'explore':navItems.some(([v])=>v===part)?part:'';
+ const tab=navItems.some(([v])=>v===part)?part:'';
  const nav=navItems.map(([k,label])=>option(label,'go','muscles/'+(k||selected),k===tab)).join('');
- document.title=part==='plates'?'平面图版 · 肌肉与筋膜 · Forma':(tab?navItems.find(x=>x[0]===tab)[1]:entries[selected].name)+' · 肌肉与筋膜 · Forma';
+ document.title=(tab?navItems.find(x=>x[0]===tab)[1]:entries[selected].name)+' · 肌肉与筋膜 · Forma';
  return `<div class="mx"><div class="mxBar"><h1>肌肉与筋膜</h1><div class="mxSwitch mxTabs" role="group" aria-label="解剖模块">${nav}</div></div><div id="mxContent">${body()}</div></div>`
 };
 actions.knShow=k=>openPanel(()=>[entries[k].name+' · 运动示意','<div class="mx">'+Kinetics.render(k)+'<p>'+entries[k].role+'</p><p class="mxSmall">动画为关节运动示意，简化了透视和附着范围。实际动作由多块肌肉协同完成。</p>'+btn('怎么放松','knRelax',k,'softbtn full')+'</div>','narrow']);

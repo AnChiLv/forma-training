@@ -184,7 +184,7 @@ function dayMap(items){
  return `<section class="card targetcard"><div class="row spread"><h2>肌群分布</h2>${ib('expand','放大肌群图','expand','plan')}</div>
  ${anatomy(main,assist)}
  ${legend()}<div class="line"></div>${btn(I("layers",18)+"局部放大 · 看动作发力","blOpen","plan","softbtn full blLaunch")}
- <div class="row spread"><span class="subtle">${items.some(m=>machine(m.id))?'含可选动作 · 点图看名称':'点正面或背面看肌肉名称'}</span>${btn('3D 解剖 '+I('arrow',15),'go','muscles/explore','textbtn blue')}</div></section>`;
+ <div class="row spread"><span class="subtle">${items.some(m=>machine(m.id))?'含可选动作 · 点图看名称':'点正面或背面看肌肉名称'}</span>${btn('3D 解剖 '+I('arrow',15),'go','anatomy','textbtn blue')}</div></section>`;
 }
 let phase=1;
 const phaseKeys=['warm','items','cool'],phaseLabels=['热身','正式训练','放松'];

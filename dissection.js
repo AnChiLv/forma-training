@@ -349,10 +349,10 @@ actions.dsPick=id=>{closePanels();centerOn(+id)};
 actions.dsBridge=k=>{
  const id=k==='0-0'?45:more[k]?.[0];
  if(id!=null){s={...reset(),k:id,tour:-1};pending=id;actions.avSearchHere(id)}
- else go('muscles/explore')
+ else go('anatomy')
 };
 actions.dsFlatHere=id=>{pending=id;go('muscles/plates')};
-actions.dsVolume=()=>s.k>=0?actions.avSearchHere(s.k):go('muscles/explore');
+actions.dsVolume=()=>s.k>=0?actions.avSearchHere(s.k):go('anatomy');
 let pending=null;
 function mount(){
  const el=$('#dsImage');if(!el)return;

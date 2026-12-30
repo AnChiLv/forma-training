@@ -77,7 +77,7 @@ function libResults(){
  }).sort((a,b)=>Number(a.wrist==='loaded')-Number(b.wrist==='loaded'));
  return `<div class="resultcount">共 ${list.length} 个动作</div>${list.map(e=>refRow(e)).join('')||'<p class="empty">没有匹配的动作。试试更换关键词或筛选条件。</p>'}`
 }
-pages.library=()=>sectionTitle('动作图谱',EXERCISES.length+' 个动作 · '+Object.keys(MUSCLES).length+' 个肌群区域','<div class="row wrapline">'+btn(I('layers')+'肌肉与筋膜','go','muscles','softbtn')+btn('3D 解剖','go','muscles/explore','secondary')+btn('原图索引','deep','','secondary')+'</div>')+
+pages.library=()=>sectionTitle('动作图谱',EXERCISES.length+' 个动作 · '+Object.keys(MUSCLES).length+' 个肌群区域','<div class="row wrapline">'+btn(I('layers')+'肌肉与筋膜','go','muscles','softbtn')+btn('3D 解剖','go','anatomy','secondary')+btn('原图索引','deep','','secondary')+'</div>')+
 `<div class="dashboard library"><section class="card padded"><div class="searchbar">${I('search',19)}<input type="search" id="libSearch" placeholder="搜索动作、器械或肌肉" aria-label="搜索动作" value="${esc(libSearch)}"></div>
 <div class="chips filters">${['全部','器械','居家','力量','核心','活动度','热身','收藏'].map(k=>btn(k,'filter',k,'chip '+(libFilter===k?'strong':''))).join('')}</div>
 <div class="row spread wrapline"><select id="libRegion" aria-label="按肌群筛选"><option value="">所有肌群</option>${Object.entries(MUSCLES).map(([k,v])=>`<option value="${k}" ${libRegion===k?'selected':''}>${v[0]}</option>`).join('')}</select> ${limited?'<label class="checkline"><input type="checkbox" id="freeOnly" '+(freeOnly?'checked':'')+'>仅看免握免撑</label>':btn('全身图','expand','all','textbtn blue')}</div>

@@ -1,5 +1,6 @@
 'use strict';
 const paths={
+  cube:'M12 2 3.5 6.75v10.5L12 22l8.5-4.75V6.75L12 2Zm0 10L3.5 6.75M12 12l8.5-5.25M12 12v10M7.75 4.4l8.5 5.2v3.15',
   calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-13 5 2.5 2.5L16 13',
   plan:'M3 5h6l2 3h10v11H3z',
   body:'M9.4 5a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0ZM3 9l9 2 9-2m-9 2v4m-5 6 5-6 5 6',
@@ -69,7 +70,7 @@ for(const e of EXERCISES){
 }
 const guardGuide=limited?'wrist':'safety';
 const gymIds=new Set('bench row pulldown incline lateral curl pushdown squat rdl extension legcurl fly deltmachine roman legpress abduction adduction seatedcalf bike reversefly chestpress pullover inclinet barbench backsquat deadlift dbrow facepull rearraise lyingcurl'.split(' '));
-let current=now(),page='plan',stack=[],noticer,panels=[];
+let current=now(),page='anatomy',stack=[],noticer,panels=[];
 function toast(t){$('#notice').textContent=t;$('#notice').classList.add('on');clearTimeout(noticer);noticer=setTimeout(()=>$('#notice').classList.remove('on'),2600)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch{volatile=true;toast('浏览器存储不可用，本次更改仅在当前页面保留。');return false}}
 const link=(text,url)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ${I('external',14)}</a>`;
@@ -77,12 +78,27 @@ const sectionTitle=(title,sub='',right='')=>`<div class="pagehead"><div><h1>${ti
 const banner=(txt,id=guardGuide,ico='shield',cl='')=>btn(I(ico,19)+'<span>'+txt+'</span>'+I('next',16),'guide',id,'banner '+cl);
 const note=(txt,ico='info')=>`<div class="note">${I(ico,18)}<span>${txt}</span></div>`;
 paths.diet='M4 3v5c0 2 1 3 3 3s3-1 3-3V3M7 3v18M19 21V3c-3 2-4 5-4 9h4';
-const navs={plan:['calendar','训练计划'],posture:['body','体态改善'],diet:['diet','饮食营养'],library:['grid','动作图谱'],muscles:['layers','肌肉与筋膜'],records:['trend','进度记录'],learn:['book','知识库']};
-const routeFor=k=>k.startsWith('muscles/')?'muscles':Object.hasOwn(navs,k)?k:'plan';
+const navs={
+ anatomy:['cube','3D 解剖','3D'],plan:['calendar','训练计划','计划'],
+ posture:['body','体态改善','体态'],diet:['diet','饮食营养','饮食'],
+ library:['grid','动作图谱','动作'],muscles:['layers','肌肉与筋膜','肌肉'],
+ records:['trend','进度记录','记录'],learn:['book','知识库','知识']
+};
+function routeFor(k){
+ if(!k||/^(?:anatomy|muscles\/explore)(?:\/|$)/.test(k))return 'anatomy';
+ if(k.startsWith('muscles/'))return 'muscles';
+ return Object.hasOwn(navs,k)?k:'plan'
+}
+function navigation(){
+ return Object.entries(navs).map(([k,[icon,label,short]])=>{
+  const content=I(icon,19)+'<span class="navfull">'+label+'</span><span class="navcompact">'+short+'</span>';
+  return btn(content,'go',k,'navbtn'+(page===k?' active':''),'aria-label="'+label+'"'+(page===k?' aria-current="page"':''))
+ }).join('')
+}
 function layout(){
  if(typeof Volume!=='undefined')Volume.release();
- $('#top').innerHTML=`<div class="bar wrap">${btn(logo,'go','plan','logo','aria-label="Forma 首页"')}
- <nav aria-label="主导航">${Object.entries(navs).map(([k,[icon,label]])=>btn(I(icon,19)+'<span class="navfull">'+label+'</span><span class="navcompact">'+({plan:'计划',posture:'体态',diet:'饮食',library:'动作',muscles:'解剖',records:'记录',learn:'知识'})[k]+'</span>','go',k,'navbtn '+(page===k?'active':''),page===k?'aria-current="page"':'')).join('')}</nav>
+ $('#top').innerHTML=`<div class="bar wrap">${btn(logo,'go','','logo','aria-label="Forma 首页"')}
+ <nav aria-label="主导航">${navigation()}</nav>
  ${btn('<span class="avatar">'+I('person',20)+'</span><span>'+(limited?'我的档案':'导入与设置')+'</span>'+I('down',14),'profile','','profilebtn','aria-label="档案与设置"')}</div>`;
  $('#bottom').innerHTML=`<div class="wrap row spread"><span>Forma · ${volatile?'本次数据仅临时保留':'记录保存在当前浏览器'}</span><div class="row">${btn('训练安全','guide','safety','textbtn')}${btn('参考资料','sources','','textbtn')}</div></div>`;
  document.title='Forma · '+navs[page][1];

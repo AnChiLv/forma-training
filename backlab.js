@@ -235,7 +235,7 @@ function regionInfo(s){
  const others=[...new Set([...(sections[reg]||[]),...((reg==='traps'||reg==='rhomboids')?['8-0','0-3','4-3']:[])])].filter(i=>i!==target);
  return `<div class="blDetail"><h3>${head(s)} <span>${a[5]?'深层投影':'表面视图'}</span></h3>
  <p>${text}</p><div class="blLinks">${m?btn('看局部与起止点','atlasPick',target,'softbtn')+btn('怎么放松','knRelax',target,'secondary'):btn('查看肌群','muscle',reg,'secondary')+({erectors:'back',forearms:'wrist'}[reg]?btn('怎么放松','knArea',reg==='forearms'?'wrist':'back','secondary'):'')}
- ${m&&target!=='4-7'?btn('3D 解剖','dsBridge',target,'textbtn blue'):btn('3D 解剖','go','muscles/explore','textbtn blue')}
+ ${m&&target!=='4-7'?btn('3D 解剖','dsBridge',target,'textbtn blue'):btn('3D 解剖','go','anatomy','textbtn blue')}
  ${others.map(k=>btn(atlas[k].name,hitBy(k)?'blFocus':'atlasPick',k,'textbtn blue')).join('')}</div></div>`
 }
 function autoIntro(s){

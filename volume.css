@@ -1,7 +1,7 @@
 /* Forma · interactive atlas UI, CC BY-SA 4.0. See volume.js */
-.avWrap{--av-ink:#142744;--av-blue:#2457de;--av-line:#e5eaf1;--av-h:clamp(602px,calc(100svh - 243px),835px);color:var(--av-ink)}
+.avWrap{--av-ink:#152033;--av-blue:#33495f;--av-red:#cd2736;--av-line:#e5e9ef;--av-h:clamp(560px,calc(100svh - 202px),920px);color:var(--av-ink)}
 .avGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(338px,31%,395px);background:#fff;overflow:hidden;box-shadow:0 5px 16px #142e5810;border-color:#e0e6ef;isolation:isolate}
-#avView{position:relative;isolation:isolate;overflow:hidden;min-width:0;height:var(--av-h);background:radial-gradient(ellipse at 48% 48%,#fff 0,#f9fbff 42%,#e9eff7 99%);scroll-margin-top:12px}
+#avView{position:relative;isolation:isolate;overflow:hidden;min-width:0;height:var(--av-h);background:radial-gradient(ellipse at 50% 39%,#fdfdfe 0,#f3f5f7 47%,#e6eaf0 100%)}
 #avView:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(#65799a37 .69px,transparent 1px) 0 0/19px 19px;mask-image:linear-gradient(to right,#0009,transparent 36%,transparent 65%,#0008)}
 #avView:after{content:'';position:absolute;inset:auto 0 0;height:86px;background:linear-gradient(0deg,#e1e8f1b0,transparent);pointer-events:none;z-index:-1}
 #avCanvas,#avPins,#avFrame,#avLoading{position:absolute;inset:0;width:100%;height:100%;-webkit-user-select:none;user-select:none}
@@ -14,7 +14,7 @@
 #avPins[hidden],#avLoading[hidden]{display:none}
 .avLine{position:absolute;top:0;left:0;overflow:visible}
 .avPin{position:absolute;transform:translateY(-50%);color:#294260;background:#ffffffed;box-shadow:0 2px 8px #1b3b6214,0 0 0 1px #97a8bf3d;border-radius:8px;font-size:13px;font-weight:550;white-space:nowrap;line-height:1;padding:8px 0;z-index:1}
-.avPin.selected{background:#245bed;font-size:14px;box-shadow:0 4px 12px #264fdc2e;color:white;font-weight:600}
+.avPin.selected{background:var(--av-red);font-size:14px;box-shadow:0 4px 13px #a4233536;color:white;font-weight:600}
 .avGlass{border:1px solid #dde5efa8;background:#ffffffed;color:#364d67;box-shadow:0 2px 6px #192e4909,0 6px 16px #26385605;backdrop-filter:blur(14px);border-radius:13px;display:flex;align-items:center;justify-content:center;gap:2px}
 .avGlass button{min-width:34px;min-height:34px;border-radius:9px;text-align:center}
 .avGlass .chosen,#avPlay[aria-pressed=true],.avSegment.chosen,.avIcon.chosen{background:#e7efff;color:var(--av-blue)}
@@ -64,7 +64,7 @@
 .avMeta{margin-top:8px}
 .avOver,.avTitle,.avSubhead,.avUndo,.avHint,#avGuide,#avGuide>div,.avHint>span,#avGuide>span,.avRemoved button{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .avOver>span{font-size:13px;color:#65768d;display:flex;gap:7px;align-items:center}
-.avOver i{width:7px;height:7px;border-radius:50%;background:#356cf5;flex:none}
+.avOver i{width:7px;height:7px;border-radius:50%;background:var(--av-red);flex:none}
 .avText{color:#2758c8;font-size:13px;min-height:26px;gap:4px;font-weight:560}
 .avTitle{margin-top:4px}
 .avTitle .avIcon{flex:none;width:37px;height:37px;border:1px solid #dce6f3;color:var(--av-blue);border-radius:11px}
@@ -73,7 +73,7 @@
 .avModes{display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:7px;margin:16px 0 12px}
 .avModes button,.avPrimary,.avSegment{min-height:38px;white-space:nowrap;gap:5px;border-radius:10px;font-size:14px;font-weight:560}
 .avSegment{padding:5px 9px;min-height:35px;border:1px solid #e3e9f1;background:#f9fbfd;color:#41526c}
-.avPrimary{color:#fff;background:#2c5ef4}
+.avPrimary{color:#fff;background:var(--av-ink)}
 .avTip{font-size:13px;color:#375686;line-height:1.65;padding:8px 11px;background:#f1f6ff;border-radius:10px;margin:9px 0}
 .avNotes{margin-top:14px}
 .mx .avNotes p,.mx .avNotes p+p{font-size:14.5px;line-height:1.7;color:#414f63;margin-top:6px}
@@ -84,8 +84,8 @@
 .avTier span{flex:1}
 .avTier i,.avTier small{font-size:12px;font-weight:450;font-style:normal;color:#7688a2}
 .avTier i{border-left:2px solid #cdd8e8;padding-left:7px;line-height:14px}
-.avTier.active{color:#174fcf;background:#edf3ff;font-weight:600}
-.avTier.active small,.avTier.active i{color:#3762ce;border-color:#3762ce}
+.avTier.active{color:#b42030;background:#fff0f1;font-weight:600}
+.avTier.active small,.avTier.active i{color:#bf2937;border-color:#ce3545}
 .avTier.muted{color:#74849a}
 .avTier.muted span{text-decoration:line-through}
 .avFold summary{font-size:13px;font-weight:500;padding:6px 9px;color:#577091}
@@ -178,7 +178,7 @@
 #avWindow.flipX:not(.flipY) #avGrip,#avWindow.flipY:not(.flipX) #avGrip{cursor:nesw-resize;transform:translate(-50%,-50%) rotate(90deg)}
 .avModes:not(.cutaway){grid-template-columns:.9fr 1.1fr 1.1fr .9fr;gap:5px}
 .avModes:not(.cutaway) button{font-size:13.5px;padding:0 2px;gap:3px}
-.avModes .avLocal{background:#eff4ff;border-color:#d2e2ff;color:#1e54d4}
+.avModes .avLocal{background:#f5f7fa;border-color:#d7dfe9;color:#21304b}
 .avWindowHelp{font-size:13px;line-height:1.55;color:#496181;border-radius:10px;background:#eff5ff;padding:10px}
 .avWindowHelp b{color:#234b89;font-size:14px;font-weight:560;display:block;margin-bottom:4px}
 .avWindowHelp label{display:flex;align-items:center;gap:14px;margin-top:6px}
@@ -197,3 +197,38 @@
  .avModes:not(.cutaway) button{font-size:13px}.avModes:not(.cutaway) button:nth-child(3) svg{display:none}
 }
 @media(max-width:344px){.avModes:not(.cutaway) button svg{display:none}}
+/* Atlas header and paired muscle selection */
+.avHead{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 18px}
+.mx .avHead h1{font-size:28px;line-height:1.25;letter-spacing:-.6px;margin:0;font-weight:740;color:#182335;white-space:nowrap}
+#avRegions{position:static;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;gap:3px;white-space:nowrap;border-radius:12px;background:#fff;padding:4px;border:1px solid #e3e7ed;box-shadow:0 1px 5px #1c2f5306}
+#avRegions::-webkit-scrollbar{display:none}
+.avRegion{padding:0 clamp(12px,1.42vw,22px);font-size:14px;line-height:34px;font-weight:550;color:#4f5b70;flex:none;border-radius:8px}
+.avRegion[aria-pressed=true]{background:#19273b;color:white}
+.avParts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 15px}
+.avPart{padding:6px 10px;color:#465367;border:1px solid var(--av-line);border-radius:8px;font-size:13px;line-height:1.32}
+.avTarget{font-size:13px;color:#68758a;line-height:1.4;border-top:1px solid var(--av-line);padding-top:13px}
+.avTarget+.avModes{margin-top:9px}
+.avTitle+.avTarget{margin-top:14px}
+.avHeading{display:flex;align-items:center;justify-content:space-between}
+.avHeading span{display:none;font-size:12px;color:#65758c}
+.avPin.selected:hover{background:#b51f32;color:#fff}
+.avOver .avText{color:#54657d}
+.avGlass .chosen,#avPlay[aria-pressed=true],.avSegment.chosen,.avIcon.chosen{background:#e9edf3;color:#19273b}
+.avLanding .avGlass{border-color:#d4dce670;box-shadow:0 1px 4px #2737580a,0 4px 12px #27375807}
+.avLanding .avGrid{border:1px solid #dfe4ea;box-shadow:0 6px 30px #1d30500a}
+@media(hover:hover){.avRegion:not([aria-pressed=true]):hover,.avPart:hover{color:#9c1d2d;background:#ffeff1;border-color:#ffd8df}}
+@media(max-width:850px){
+ .avHead{margin-bottom:12px;gap:12px}
+ .mx .avHead h1{font-size:22px}
+ .avRegion{padding:0 13px;line-height:32px;font-size:13.5px}
+ .avParts{margin:8px 0 11px}
+}
+@media(max-width:690px){
+ .avHead{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-bottom:11px}
+ .avHeading span{display:inline}
+ .mx .avHead h1{font-size:20px;letter-spacing:-.4px}
+ #avRegions{padding:2px;gap:1px;border-radius:10px}
+ .avRegion{padding:0 1px;flex:1;line-height:33px;font-size:13px}
+ .avTarget{padding-top:10px}
+ .avPart{padding:5px 9px}
+}

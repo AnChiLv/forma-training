@@ -46,24 +46,27 @@ const english=m=>m.k===-1?noSide(m.name):names.get(m.k).en;
 const region=m=>m.k===-1?'骨性参照':depthRegions[names.get(m.k).g][0];
 // These calibrated points are on real, consecutive surfaces along each starting line of sight.
 const frames=[
- [155,5,0.87,[0,0.002,1.32],[0.04416,0.12343,1.33187]],
- [138,7,0.43,[0.145,0.042,1.338],[0.15333,0.10058,1.34807]],
- [21,5,0.5,[0.078,-0.064,1.321],[0.09935,-0.09435,1.32437]],
- [15,0,0.461,[0.2,0.016,1.226],[0.21786,0.00611,1.16298]],
- [46,5,0.54,[0.069,-0.02,1.081],[0.11432,-0.04731,1.06004]],
- [162,3,0.59,[0,0.031,1.134],[0.05912,0.09485,1.11158]],
- [154,6,0.498,[0.056,0.032,0.845],[0.11593,0.08003,0.89345]],
- [14,-2,0.641,[0.096,0.002,0.615],[0.10359,-0.05143,0.59226]],
- [168,0,0.561,[0.088,0.049,0.303],[0.08062,0.09806,0.35914]]
+ [155,5,.87,[0,.002,1.32],[.04795,.13147,1.33265]],
+ [138,7,.43,[.169,.042,1.338],[.20456,.12078,1.36112]],
+ [21,5,.5,[.078,-.064,1.321],[.11074,-.11420,1.33255]],
+ [15,0,.461,[.246,.016,1.226],[.26801,-.01055,1.16311]],
+ [46,5,.54,[.069,-.02,1.081],[.11143,-.04449,1.05964]],
+ [162,3,.59,[0,.031,1.134],[.06131,.10202,1.11207]],
+ [154,6,.498,[.056,.032,.845],[.12454,.08603,.89521]],
+ [14,-2,.641,[.096,.002,.615],[.11901,-.06104,.592]],
+ [168,0,.561,[.088,.049,.303],[.09216,.11211,.35224]]
 ];
 const guidePaths=['scapula','shoulder','chest','arm','abdomen','back','hip','thigh','calf'];
 function openGuideFromURL(){
- const [,,slug,view]=location.hash.split('/');
+ const [slug,view]=location.hash.split('/').slice(location.hash.startsWith('#muscles/')?2:1);
  const i=guidePaths.indexOf(slug);
- if(i===-1)return;
+ if(i===-1){
+  if(s.route){s={...defaults(),selected:findMesh(views[0].ids[0]).i};snapshots=[]}
+  return
+ }
  const [yaw,pitch,span,center,point]=frames[i],keys=tours[i][2];
  const selected=findMesh(keys[0]);
- s={...defaults(),cam:{yaw,pitch,span,center:center.slice()},selected:selected.i,tour:i,anchor:point};
+ s={...defaults(),route:slug,overview:null,cam:{yaw,pitch,span,center:center.slice()},selected:selected.i,tour:i,anchor:point};
  snapshots=[];
  if(view==='window'){
   const [u,v]=project(point,s.cam,active.aspect);
@@ -75,8 +78,19 @@ function openGuideFromURL(){
  }
  if(view==='window'||view==='bones')active.openAttachment=findMesh(keys[1]).i
 }
-const start=()=>({yaw:155,pitch:5,span:.87,center:[0,.002,1.32]});
-const defaults=()=>({cam:start(),selected:-1,hidden:new Set(),mode:'normal',fascia:false,labels:true,pan:false,lens:null,tour:0,anchor:frames[0][4],full:false});
+// Each overview highlights both sides. Layer controls always operate on the indicated single part.
+const views=[
+ ['胸部','胸大肌','Pectoralis major',[261,28,0],12,.944,1.267],
+ ['肩部','三角肌','Deltoid',[29,9,250],32,.78,1.345],
+ ['背部','背阔肌','Latissimus dorsi',[127],168,1.025,1.228],
+ ['手臂','肱二头肌','Biceps brachii',[137,238],7,.87,1.173],
+ ['腹部','腹直肌','Rectus abdominis',[217],8,.67,1.103],
+ ['臀部','臀大肌','Gluteus maximus',[86],159,.71,.864],
+ ['大腿','股四头肌','Quadriceps femoris',[218,309,310,308],10,.77,.63],
+ ['小腿','腓肠肌','Gastrocnemius',[151,124],166,.67,.318]
+].map(([label,title,en,ids,yaw,span,z])=>({label,title,en,ids,keys:new Set(ids),pose:()=>({yaw,pitch:2,span,center:[0,0,z]})}));
+const start=()=>views[0].pose();
+const defaults=()=>({cam:start(),selected:-1,hidden:new Set(),mode:'normal',fascia:false,labels:true,pan:false,lens:null,tour:-1,anchor:frames[2][4],overview:0,full:false});
 let s=defaults(),snapshots=[],active=null,pending=null;
 const models=new Map();
 const loadModel=key=>{
@@ -114,8 +128,8 @@ function project(p,cam,aspect){
  return [.5+GL.dot(rel,x)/(unit*aspect),.5-GL.dot(rel,y)/unit]
 }
 function remember(){
- const {cam,selected,hidden,mode,fascia,tour,anchor}=s;
- snapshots.push({cam:{...cam,center:cam.center.slice()},selected,hidden:new Set(hidden),mode,fascia,tour,anchor,lens:s.lens?{...s.lens}:null});
+ const {cam,selected,hidden,mode,fascia,tour,anchor,overview}=s;
+ snapshots.push({cam:{...cam,center:cam.center.slice()},selected,hidden:new Set(hidden),mode,fascia,tour,anchor,overview,lens:s.lens?{...s.lens}:null});
  if(snapshots.length>45)snapshots.shift()
 }
 // Fit both the crest of the skull and the soles in the working area above the floating controls.
@@ -233,11 +247,12 @@ function markLabels(){
  const obstacles=$$('#avFrame .avGlass,.avCorner,.avOrientation,.avTop').map(el=>el.getBoundingClientRect())
    .filter(r=>r.width&&r.height&&r.right>box.left&&r.left<box.right)
    .map(r=>[r.left-box.left-8,r.top-box.top-8,r.right-box.left+8,r.bottom-box.top+8]);
- function place(m,uv,picked){
+ function place(m,uv,picked,flip=false){
   let x=uv[0]*w,y=uv[1]*h;
   if(y<22||y>h-33||x<4||x>w-4)return;
-  const name=title(m),size=name.length*(picked?14:13)+24;
-  const left=picked&&x<size+34?false:picked&&x>w-size-34?true:x<=w*(phone?.63:.5);
+  const name=picked&&views[s.overview]?views[s.overview].title:title(m),size=name.length*(picked?14:13)+24;
+  const preferLeft=picked&&x<size+34?false:picked&&x>w-size-34?true:x<=w*.5;
+  const left=flip?!preferLeft:preferLeft;
   if(!picked&&size>w*.25)return;
   const end=left?12:w-12-size;
   const cx=left?Math.min(end+(phone?0:10),x-size-28):Math.max(end-(phone?0:10),x+28);
@@ -251,11 +266,12 @@ function markLabels(){
    if(obstacles.some(([l,t,r,b])=>bx<r&&bx+size>l&&by-16<b&&by+16>t))continue;
    if(!picked&&placed.some(q=>Math.abs(q[3]-x)<72&&Math.abs(q[4]-y)<48))continue;
    const bend=left?Math.min(x-12,ex+Math.abs(ex-x)*.62):Math.max(x+12,ex-Math.abs(ex-x)*.62);
-   const stroke=picked?'#2556ed':'#607899';
+   const stroke=picked?'#d92c39':'#748090';
    host.insertAdjacentHTML('beforeend',`<svg class="avLine" width="${w}" height="${h}" aria-hidden="true"><path d="M${x} ${y}L${bend} ${by}H${ex}" fill="none" stroke="#fff" stroke-opacity=".66" stroke-width="2.6"/><path d="M${x} ${y}L${bend} ${by}H${ex}" fill="none" stroke="${stroke}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${picked?4.8:3.6}" fill="${stroke}" stroke="white" stroke-width="2"/></svg>
    <button type="button" class="avPin ${picked?'selected':''}" style="top:${by}px;left:${bx}px;width:${size}px" data-do="avPin" data-id="${m.i}" title="${sideTag(m,true)}${name} · 定位">${name}</button>`);
    placed.push([bx,by,size,x,y]);found=true;break
   }
+  if(!found&&picked&&!flip)return place(m,uv,true,true);
   return found
  }
  if(selected&&a.pin)place(selected,a.pin,true);
@@ -269,15 +285,25 @@ function markLabels(){
   }
  }
  if(s.lens||s.mode!=='normal'||phone||s.cam.span<.26)return;
- const used=new Set([selected?.k]);
+ // On the opening view put the four labels on opposite sides of the torso.
+ if(s.overview===0&&Math.abs(norm(s.cam.yaw+180)-180)<29&&s.cam.span>.8&&s.cam.span<1.2){
+  for(const [key,side] of [[29,'r'],[137,'r'],[217,'l']]){
+   const m=findMesh(key,side),r=a.records.get(m.i);
+   if(r?.n>50)place(m,[r.u,r.v],false)
+  }
+  return
+ }
+ const used=new Set(views[s.overview]?.ids||[selected?.k]);
  const candidates=[...a.records.values()].filter(r=>r.n>140&&mesh(r.id).k>=0&&r.v>.16&&r.v<.8).sort((a,b)=>b.n-a.n);
  for(const r of candidates){
+  if(placed.length>=4)break;
   const m=mesh(r.id);if(used.has(m.k))continue;
   const side=r.u<.5;
   const count=placed.filter(t=>(t[3]<w*.5)===side).length;
   if(count>=2){
    const alt=candidates.find(t=>mesh(t.id).k===m.k&&(t.u<.5)!==side);
-   if(alt&&place(mesh(alt.id),[alt.u,alt.v],false)){used.add(m.k);continue}
+   if(alt&&placed.filter(t=>(t[3]<w*.5)!==side).length<2&&place(mesh(alt.id),[alt.u,alt.v],false))used.add(m.k);
+   continue
   }
   if(place(m,[r.u,r.v],false))used.add(m.k);
   if(placed.length>=4)break
@@ -291,13 +317,14 @@ function info(){
   $('#avMini').innerHTML=windowTools();$('#avView').dataset.window='empty';
   return
  }
+ const view=views[s.overview];
  const bone=m.k===-1,tone=m.k>=314?'筋膜':m.k===26?'肌腱':bone?'骨性参照':'肌肉';
  const item=typeof AtlasNotes!=='undefined'&&AtlasNotes.notes[m.k];
  if(a.lastID!==s.selected){a.lastID=s.selected;$('.avAside').scrollTop=0}
  const tag=sideTag(m,true),other=m.side&&a.model.meshes.find(t=>t.k===m.k&&noSide(t.name)===noSide(m.name)&&t.side&&t.side!==m.side);
  const mate=other?btn(icon('swap',14)+'换到'+sideTag(other,true),'avMate',other.i,'avText'):'';
  const lens=a.aperture;
- const tip=lens?'':s.mode==='solo'?(a.references?'蓝色是所选肌肉，暖色标出相关骨骼的整体。具体附着位置见下方说明。':'单独显示选中结构，浅色骨架仅用于定位。'):s.mode==='xray'?'透视模式把选中结构显示在前方，切回实景查看遮挡。':!a.visible?'当前视角看不到所选结构。可点定位或切换透视。':'';
+ const tip=lens?'':s.mode==='solo'?(a.references?'红色为选中肌肉，暖色标出相关骨骼。具体附着位置见下方说明。':'单独显示选中结构，浅色骨架仅用于定位。'):s.mode==='xray'?'透视模式把选中结构显示在前方，切回实景查看遮挡。':!a.visible?'当前视角看不到所选结构。可点定位或切换透视。':'';
  const tier=(h,j)=>{
   const part=mesh(h.id),removed=s.hidden.has(h.id),inWindow=lens?.ids.has(h.id),selected=h.id===s.selected;
   return btn('<i>'+pad(j+1)+'</i><span>'+title(part)+'</span><small>'+(removed?'已移开':inWindow?'窗内移开':selected?'已选':(sideTag(part,true)||'中线'))+'</small>'+icon(removed?'undo':'next',14),'avLayer',h.id,'avTier'+(removed||inWindow?' muted':'')+(selected?' active':''),'aria-pressed="'+selected+'"')
@@ -311,8 +338,9 @@ function info(){
  <div class="avTiers">${a.layers.slice(0,n).map(tier).join('')}</div>
  ${a.layers.length>n?'<details class="avFold"><summary>继续查看 '+(a.layers.length-n)+' 个投影</summary><div class="avTiers">'+a.layers.slice(n).map((h,j)=>tier(h,j+n)).join('')+'</div></details>':''}
  <p class="avFine">点下一层可移开遮挡。沿视线重叠的结构未必直接接触。</p></div>`:'';
- $('#avInfo').innerHTML=`<div class="avMeta"><div class="avOver"><span><i></i>${[tag,region(m),bone?'':tone].filter(Boolean).join(' · ')}</span>${mate}</div>
- <div class="avTitle"><div><h2>${title(m)}</h2><div lang="en">${esc(english(m))}</div></div>${tool('pin','定位选中结构','avFocus')}</div>
+ $('#avInfo').innerHTML=`<div class="avMeta"><div class="avOver"><span><i></i>${view?'双侧 · '+view.label:[tag,region(m),bone?'':tone].filter(Boolean).join(' · ')}</span>${view?btn('选择'+tag+(view.ids.length>1?'分部':''),'avPart',m.k,'avText'):mate}</div>
+ <div class="avTitle"><div><h2>${view?view.title:title(m)}</h2><div lang="en">${view?view.en:esc(english(m))}</div></div>${tool('pin','定位选中结构','avFocus')}</div>
+ ${view?(view.ids.length>1?'<div class="avParts">'+view.ids.map(k=>btn(names.get(k).n.replace(/^胸大肌·|^三角肌|^肱二头肌|^腓肠肌/,''),'avPart',k,'avPart','title="选择'+tag+names.get(k).n+'"')).join('')+'</div>':'')+'<div class="avTarget">当前观察点 · '+tag+title(m)+'</div>':''}
  <div class="avModes${lens?' cutaway':''}">${lens?windowTools():btn(icon('hide',15)+'移开','avHide',m.i,'avPrimary')+btn(icon('window',16)+'局部窗','avWindow','','avSegment avLocal','title="仅在圆窗内逐层观察"')+chip(icon('solo',15)+'单独看','avMode','solo',s.mode==='solo')+chip(icon('eye',15)+'透视','avMode','xray',s.mode==='xray')}</div>
  ${lens?windowInfo():''}
  ${tip?'<div class="avTip">'+tip+'</div>':''}
@@ -324,6 +352,10 @@ function info(){
  ${!bone?'<div class="avLinks">'+Dissection.related(names.get(m.k))+'</div>':''}
  ${source?'<div class="avSource">'+link(source[0],source[1])+'</div>':''}`;
  const att=$('.avAttach');if(att)att.ontoggle=()=>{if(att.isConnected)a.openAttachment=att.open?s.selected:null};
+ for(const b of $$('#avRegions button')){
+  b.disabled=false;
+  b.setAttribute('aria-pressed',String(+b.dataset.id===s.overview))
+ }
  const quick=$('#avGuide');
  quick.innerHTML=`<span>${icon('layers',17)}分层导览</span><div>${tours.map(([txt],i)=>chip(txt,'avTour',i,s.tour===i)).join('')}</div>`;
  $('#avGuideNote').innerHTML=s.tour>=0?
@@ -370,7 +402,7 @@ function draw(fast=false){
  }
  const cut=aperture(asset);
  a.references=compareBones();
- const result=a.engine.render(asset,s.cam,{...s,aperture:cut,references:a.references},fast);
+ const result=a.engine.render(asset,s.cam,{...s,aperture:cut,references:a.references,emphasis:views[s.overview]?.keys},fast);
  if(!result)return;
  a.aspect=result.aspect;
  compass();
@@ -425,11 +457,11 @@ function switchMode(fn,undo=true){
  const a=active;if(!a?.model)return;
  stop();a.autoReveal=false;
  if(undo)remember();
- fn();frame(false)
+ s.overview=null;fn();frame(false)
 }
 function pick(id,point){
  closeWindow(false);
- s.selected=id;s.anchor=point||null;s.tour=-1;
+ s.overview=null;s.selected=id;s.anchor=point||null;s.tour=-1;
  if(s.mode!=='normal')s.mode='normal';
  s.hidden.delete(id)
 }
@@ -475,7 +507,7 @@ function peel(id){
    s.selected=behind.id;s.anchor=behind.point;
    if(s.tour>=0&&!tours[s.tour][2].includes(mesh(s.selected).k))s.tour=-1
   }else{
-   const other=[...a.records.keys()].filter(k=>!s.hidden.has(k)).sort((x,y)=>a.records.get(y).n-a.records.get(x).n)[0];
+   const other=[...a.records.keys()].filter(k=>mesh(k).k!==-2&&!s.hidden.has(k)).sort((x,y)=>a.records.get(y).n-a.records.get(x).n)[0];
    if(other!=null)pick(other);
    else{s.hidden.delete(id);toast('已是该位置最后一个可见结构。')}
   }
@@ -490,7 +522,7 @@ actions.avCompare=()=>{
   else actions.avMode('solo');
   return
  }
- remember();active.comparison=snapshots.at(-1);closeWindow(false);s.mode='solo';s.anchor=null;active.autoReveal=false;
+ remember();s.overview=null;active.comparison=snapshots.at(-1);closeWindow(false);s.mode='solo';s.anchor=null;active.autoReveal=false;
  const pose=findArea(mesh(s.selected));pose.span=Math.min(.96,pose.span*1.18);
  changePose(pose);
  if($('#avView').getBoundingClientRect().top< -35)$('#avView').scrollIntoView({block:'start',behavior:'instant'})
@@ -520,11 +552,26 @@ actions.avBrowse=()=>{
  openPanel(()=>['分层导览','<div class="avVisits">'+rows+'</div>','narrow'])
 };
 actions.avVisit=i=>{closePanels();actions.avTour(i)};
+actions.avRegion=i=>{
+ if(!active?.model||!views[i])return;
+ const view=views[i];
+ remember();closeWindow(false);active.autoReveal=false;
+ s.hidden.clear();s.fascia=false;s.mode='normal';s.tour=-1;s.anchor=null;
+ s.overview=+i;if(!+i)s.anchor=frames[2][4];s.selected=findMesh(view.ids[0]).i;active.openAttachment=null;
+ $('.avAside').scrollTop=0;
+ changePose(view.pose())
+};
+actions.avPart=k=>{
+ if(!active?.model)return;
+ const m=findMesh(+k);
+ if(m&&active.records.get(m.i)?.n>20)switchMode(()=>pick(m.i));
+ else if(m)jump(m)
+};
 actions.avTour=i=>{
  if(!active?.model)return;
  const [yaw,pitch,span,c,p]=frames[i];
  remember();closeWindow(false);active.autoReveal=false;
- s.hidden.clear();s.fascia=false;s.mode='normal';s.tour=+i;s.anchor=p;
+ s.hidden.clear();s.fascia=false;s.mode='normal';s.overview=null;s.tour=+i;s.anchor=p;
  s.selected=findMesh(tours[i][2][0]).i;
  changePose({yaw,pitch,span,center:c});
  if($('#avView').getBoundingClientRect().top<-35)$('#avView').scrollIntoView({block:'start',behavior:'instant'})
@@ -547,14 +594,14 @@ actions.avFocus=()=>{
  if(!active?.model)return;
  const m=mesh(s.selected);
  if(s.mode==='normal')active.autoReveal=true;
- remember();closeWindow(false);
+ remember();s.overview=null;closeWindow(false);
  const {center,span}=findArea(m);
  s.anchor=null;s.tour=-1;
  changePose({...s.cam,center,span,whole:false})
 };
 actions.avMate=id=>{
  const m=mesh(+id);if(!m)return;
- remember();closeWindow(false);s.selected=m.i;s.hidden.delete(m.i);s.anchor=null;s.tour=-1;
+ remember();s.overview=null;closeWindow(false);s.selected=m.i;s.hidden.delete(m.i);s.anchor=null;s.tour=-1;
  if(s.mode==='normal')active.autoReveal=true;
  changePose({...s.cam,yaw:-s.cam.yaw,center:[-s.cam.center[0],s.cam.center[1],s.cam.center[2]]})
 };
@@ -563,7 +610,7 @@ actions.avBody=()=>{if(active?.model){closeWindow();s.anchor=null;s.tour=-1;chan
 actions.avReset=()=>{
  if(!active?.model)return;
  stop();const full=s.full;
- snapshots=[];s={...defaults(),full};s.selected=findMesh(45).i;active.autoReveal=false;frame(false)
+ snapshots=[];s={...defaults(),full};s.selected=findMesh(views[0].ids[0]).i;active.autoReveal=false;frame(false)
 };
 actions.avLabel=()=>{if(active?.model){clearHover();s.labels=!s.labels;info();markLabels()}};
 actions.avPan=()=>{if(active?.model){s.pan=!s.pan;info()}};
@@ -645,7 +692,7 @@ function attach(a){
   a.hoverTask=setTimeout(()=>{
    if(active!==a||a.raf||a.tween||a.rotating||drag||panel.open||!s.labels)return;
    const [u,v]=coords(e),id=a.engine.identify(u,v),m=mesh(id);
-   if(!m||s.selected===id||(s.mode==='solo'&&m.k!==-1))return;
+   if(!m||m.k===-2||s.selected===id||(s.mode==='solo'&&m.k!==-1))return;
    const tip=$('#avHover'),x=u*el.clientWidth,y=v*el.clientHeight;
    tip.textContent=[sideTag(m,true),title(m)].filter(Boolean).join(' · ');
    tip.hidden=false;
@@ -720,7 +767,12 @@ function attach(a){
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.open){if(s.lens)actions.avWindow();else if(s.full)actions.avExpand()}},off);
  el.addEventListener('webglcontextlost',e=>{if(active!==a)return;e.preventDefault();stop();message('图形上下文已暂停。可以重载模型或切换到平面图版。')},off);
- a.resize=new ResizeObserver(()=>{if(active===a)frame(false)});a.resize.observe(el)
+ a.resize=new ResizeObserver(()=>{
+  if(active!==a)return;
+  const aspect=el.clientWidth/el.clientHeight;
+  if(s.lens&&a.aspect&&aspect>0&&Number.isFinite(aspect))s.lens.u=clamp(.5+(s.lens.u-.5)*a.aspect/aspect,.02,.98);
+  a.aspect=aspect;frame(false)
+ });a.resize.observe(el)
 }
 function dictionary(q='',bones=false){
  const norm=t=>t.toLowerCase().replace(/[\s·-]/g,'').replaceAll('拇','踇').replaceAll('冈','岗');
@@ -729,7 +781,7 @@ function dictionary(q='',bones=false){
   :depthNames.slice(1).map(([k])=>findMesh(k)).filter(Boolean);
  const byGroup=new Map();
  for(const m of list){
-  const text=title(m),group=bones?('骨骼、软骨及牙齿'):region(m);
+  const text=title(m),group=bones?('骨骼与软骨'):region(m);
   if(!norm(text+english(m)+group+(Dissection.alias[m.k]||'')).includes(filter))continue;
   if(!byGroup.has(group))byGroup.set(group,[]);
   byGroup.get(group).push(btn(text,'avPick',m.i,'dsChip'+(m.i===s.selected&&bones||!bones&&m.k===mesh(s.selected).k?' on':'')))
@@ -739,7 +791,7 @@ function dictionary(q='',bones=false){
 actions.avSearch=()=>{
  if(!active?.model)return;
  stop();frame(false);
- openPanel(()=>['查找解剖结构',`<div class="dsSearch avFind"><label class="mxSearch">${I('search',16)}<input id="avQuery" type="search" placeholder="输入名称、部位或英文名" aria-label="搜索三维结构"></label><div class="mxSwitch"><button type="button" class="ison" aria-pressed="true">肌肉与筋膜 · 249</button><button type="button" aria-pressed="false">骨性参照</button></div><div id="avMatches">${dictionary()}</div></div>`]);
+ openPanel(()=>['查找解剖结构',`<div class="dsSearch avFind"><label class="mxSearch">${I('search',16)}<input id="avQuery" type="search" placeholder="输入名称、部位或英文名" aria-label="搜索三维结构"></label><div class="mxSwitch"><button type="button" class="ison" aria-pressed="true">肌肉与筋膜 · ${new Set(active.model.meshes.filter(m=>m.k>=0).map(m=>m.k)).size}</button><button type="button" aria-pressed="false">骨性参照</button></div><div id="avMatches">${dictionary()}</div></div>`]);
  const input=$('#avQuery');let bone=false;
  const update=()=>{$('#avMatches').innerHTML=dictionary(input.value,bone);$('.scrollbox',panel).scrollTop=0};
  input.addEventListener('input',update);
@@ -753,8 +805,11 @@ actions.avFlat=()=>{
  const k=mesh(s.selected)?.k;
  if(k!=null&&k>=0)actions.dsFlatHere(k);else go('muscles/plates')
 };
-actions.avRetry=()=>{release();go('muscles/explore')};
-actions.avSearchHere=id=>{pending=+id;go('muscles/explore')};
+actions.avRetry=()=>{release();go('anatomy')};
+actions.avSearchHere=id=>{
+ if(!GL.includes(+id)){toast('头部只展示外形，请在平面图版中查看这个结构。');return}
+ pending=+id;go('anatomy')
+};
 function message(t){
  const el=$('#avLoading');if(!el)return;
  el.hidden=false;el.innerHTML='<p>'+t+'</p><div>'+btn('重新载入','avRetry','','secondary')+btn('查看平面图版','avFlat','','softbtn')+'</div>'
@@ -778,7 +833,7 @@ async function mount(){
   if(active!==a||!el.isConnected)return;
   a.model=model;a[id==='body'?'hd':'quick']=a.engine.upload(model);
   a.aspect=el.clientWidth/el.clientHeight;
-  if(s.selected===-1)s.selected=findMesh(45).i;
+  if(s.selected===-1)s.selected=findMesh(views[0].ids[0]).i;
   if(!a.routeApplied&&pending===null)openGuideFromURL();
   a.routeApplied=true;
   if(pending!==null){const k=pending;pending=null;jump(findMesh(k),true)}
@@ -798,15 +853,16 @@ async function mount(){
 }
 function credits(){
  return `<details class="avCredits"><summary>模型范围、来源与使用许可</summary>
- <p>模型含 230 个肌肉、分部或肌群条目、18 个筋膜或腱膜条目和跟腱。另有 271 个骨骼、软骨等参照网格。左右同名结构可分别选取。模型省略了皮肤、脂肪、内脏、神经血管及部分肌肉，不能用来判断个人病变。</p>
+ <p>模型含 177 个肌肉、分部或肌群条目、17 个筋膜或腱膜条目和跟腱。另有 207 个骨骼、软骨等参照网格。左右同名结构可分别选取。体型经过艺术调整，腹壁采用展开前鞘的示意。头部仅显示外形，手足放大后可查看内部结构。模型省略脂肪、内脏、神经血管及部分肌肉，仅供学习。</p>
  <p>肌束表面纹理按主要方向示意，不代表单根纤维或实时激活。分层按当前视线与模型相交的先后顺序排列。局部窗按圆心经过的结构，在窗内逐项隐藏，仅用于比较遮挡关系。暖色骨骼表示解剖参照，颜色范围不代表精确附着面。相邻组织不一定互相接触，源模型也有简化与交叉。透视和单独看模式下，选中结构优先显示在参照物前。</p>
  <p>源自 ${link('Z-Anatomy 2023','https://github.com/Z-Anatomy/Models-of-human-anatomy')}，人体模型作者 Kousaku Okubo、Gauthier Kervyn · ${link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')}。原始数据 BodyParts3D, © The Database Center for Life Science · ${link('CC BY 4.0','https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html')}。</p>
- <p>改编包括网格筛选与简化、斜方肌上下分部按所在位置订正、中文标注、光照遮蔽、肌腱混合、肌束方向示意。全精度模型有 2,651,347 个三角面，旋转预览使用精简网格。可查阅 ${link('OpenStax 肌束排列','https://openstax.org/books/anatomy-and-physiology-2e/pages/11-1-interactions-of-skeletal-muscles-their-fascicle-arrangement-and-their-lever-systems')}。模型与专用阅读器按 ${link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')} 共享。</p>
+ <p>头部基于 Dan Ulrich 的 ${link('Blender Studio · Human Base Meshes','https://www.blender.org/download/demo-files/')}（CC0）重新塑形。改编包括全身体型雕塑、手足外形、网格筛选与细分、斜方肌上下分部按所在位置订正、中文标注、光照遮蔽、肌腱混合、肌束方向示意。全精度模型有 3,276,479 个三角面，旋转预览使用精简网格。可查阅 ${link('OpenStax 肌束排列','https://openstax.org/books/anatomy-and-physiology-2e/pages/11-1-interactions-of-skeletal-muscles-their-fascicle-arrangement-and-their-lever-systems')}。模型与专用阅读器按 ${link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')} 共享。</p>
  <p>${window.EMBEDDED?'模型、标注与阅读器内嵌在当前文件中。':['anatomy-webgl.js','volume.js','volume.css','depth-data.js','anatomy-notes.js','fibers.js','dissection.js','assets/depth/body.f3','assets/depth/quick.f3'].map(t=>'<a href="./'+t+'" download>'+t.split('/').pop()+'</a>').join(' · ')}</p></details>`
 }
 function page(){
  requestAnimationFrame(mount);
  return `<div class="avWrap">
+ <header class="avHead"><div class="avHeading"><h1>3D 解剖</h1><span>点选肌肉 · 拖动旋转 · 双指缩放</span></div><nav id="avRegions" aria-label="按身体部位浏览">${views.map((v,i)=>btn(v.label,'avRegion',i,'avRegion','aria-pressed="false" disabled')).join('')}</nav></header>
  <section class="avGrid card">
   <div id="avView">
    <canvas id="avCanvas" tabindex="0" aria-label="三维解剖模型，可拖动旋转、双指缩放或点选肌肉。键盘方向键旋转，加减号缩放。"></canvas>
@@ -816,9 +872,9 @@ function page(){
     <div class="avCorner"><button type="button" class="avGlass" data-do="avBrowse" aria-label="选择分层导览">${icon('cube',18)}<span><span>分层</span>导览</span>${I('down',12)}</button><span id="avQuality">加载中</span></div>
     <div id="avDrawer" class="avGlass"></div>
     <div class="avStack avGlass">${tool('plus','放大','avZoom','1')}
-<span id="avScale">2.2×</span>${tool('minus','缩小','avZoom','-1')}<i></i>${tool('restore','重置视角与图层','avReset')}</div>
+<span id="avScale">2.1×</span>${tool('minus','缩小','avZoom','-1')}<i></i>${tool('restore','重置视角与图层','avReset')}</div>
     <div id="avMini" class="avGlass"></div>
-    <div class="avOrientation"><div id="avDial"><i></i></div><small id="avAngle">左后 155°</small></div>
+    <div class="avOrientation"><div id="avDial"><i></i></div><small id="avAngle">正面 12°</small></div>
     <div id="avDirs" class="avGlass"><button type="button" data-do="avSpin" id="avPlay" aria-label="自动旋转" aria-pressed="false" title="自动旋转">${I('play',15)}</button>${dirNames.map(([n,d])=>btn(n,'avDir',d,'avDir')).join('')}<i></i>${btn('全身','avBody','','avDir')}</div>
     <div class="avBack avGlass"><button type="button" aria-label="撤销上一步" title="撤销上一步" data-do="avUndo" id="avUndoBtn" disabled>${icon('undo',18)}</button><div id="avFascia"></div></div>
    </div>

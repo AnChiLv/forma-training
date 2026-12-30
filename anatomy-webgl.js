@@ -17,7 +17,7 @@ function ray(cam,aspect,uv){
  const delta=plus(x.map(n=>n*(uv[0]-.5)*cam.span*aspect),y,(.5-uv[1])*cam.span);
  return [plus(cam.center,delta),plus(z.map(n=>-n),delta,1/d)]
 }
-const valid=new Set(depthNames.map(t=>t[0]));
+const valid=new Set([-2,...depthNames.filter(t=>(!(t[2]>=17&&t[2]<=20)||[186,262,263,293].includes(t[0]))&&t[0]!==331).map(t=>t[0])]);
 async function read(id,signal){
  const url=assetUrl('assets/depth/'+id+'.f3');
  let stream;
@@ -54,7 +54,7 @@ async function read(id,signal){
   const axis=typeof Fibers!=='undefined'?Fibers.axis(k,m.side,b):[0,0,1];
   return {...m,i,verts,indices,dims,axis,mid:dims.map((v,j)=>b[j]+v*.5),radius:Math.hypot(...dims)*.5,min:b.slice(0,3)}
  });
- if(off!==buf.byteLength||meshes.length>1023||new Set(meshes.map(m=>m.k)).size!==valid.size)throw Error('Model data incomplete');
+ if(!data.athletic||!meshes.some(m=>m.part==='skin')||off!==buf.byteLength||meshes.length>1023||new Set(meshes.map(m=>m.k)).size!==valid.size)throw Error('Model data incomplete');
  return {meshes,triangles,id,blend:!!data.blend}
 }
 // Project a single ray through all structures. Hit testing does not depend on visible colours or picking textures.
@@ -88,11 +88,14 @@ function intersect(m,o,d){
 function layers(model,cam,aspect,uv,fascia){
  const [o,d]=ray(cam,aspect,uv), hits=[];
  for(const m of model.meshes){
-  if(!fascia&&m.k>=314)continue;
+  if((!fascia&&m.k>=314)||m.part==='hand'||m.part==='foot')continue;
   const t=intersect(m,o,d);
   if(t!==Infinity)hits.push({id:m.i,t,point:plus(o,d,t)})
  }
- return hits.sort((a,b)=>a.t-b.t)
+ hits.sort((a,b)=>a.t-b.t);
+ // A continuous portrait shell occludes structures, but is never an atlas selection.
+ const shell=hits.findIndex(h=>model.meshes[h.id].k===-2);
+ return shell<0?hits:hits.slice(0,shell)
 }
 // No external textures or network dependency. Surface detail stays in anatomical coordinates.
 const surfaceVS=`#version 300 es
@@ -134,11 +137,11 @@ function surfaceFS(){
   float key=info.x;
   bool inside=aperture.z>0. && distance(gl_FragCoord.xy,aperture.xy)<aperture.z;
   if(info.w<-.5 && inside)discard;
-  bool bone=key<0.,fascia=key>=314.,picked=info.z>0.5&&(aperture.z==0.||inside),ghost=info.w>0.5;
+  bool portrait=key<=-2.,bone=key<0.,fascia=key>=314.,picked=info.z>0.5&&(aperture.z==0.||inside),ghost=info.w>0.5;
   float tendon=key==26.?1.:smoothstep(.12,.86,mat);
   vec3 wn=normalize(worldN);
   float hue=fract(key*.61803398875);
-  vec3 color=mix(vec3(.678,.231,.198),vec3(.81,.371,.292),hue);
+  vec3 color=mix(vec3(.876,.881,.898),vec3(.951,.952,.959),hue);
   float strand=1.,silk=0.;
   if(!bone && !fascia && !ghost){
    vec3 f=normalize(fiberAxisAt(point,axis,key));
@@ -146,7 +149,7 @@ function surfaceFS(){
    vec3 side=cross(wn,f);
    side=side*inversesqrt(max(.002,dot(side,side)));
    wn=normalize(wn+details.y*side+details.z*cross(side,wn));
-   strand=mix(details.x,1.,.29*tendon);
+   strand=mix(1.+1.9*(details.x-1.),1.,.37*tendon);
    // Soft longitudinal sheen at tendinous insertions, oriented along the local bundle.
    vec3 tangent=f-wn*dot(wn,f);
    vec3 T=view*tangent*inversesqrt(max(.035,dot(tangent,tangent)));
@@ -155,28 +158,31 @@ function surfaceFS(){
   }
   vec3 N=normalize(view*wn);
   if(N.z<0.)N=-N;
-  if(bone)color=mat>1.5?(mat>2.5?vec3(.982,.937,.843):vec3(.796,.827,.824)):vec3(.956,.887,.756);
-  else if(fascia)color=vec3(.283,.724,.701);
-  else color=mix(color,vec3(.951,.811,.728),tendon);
+  if(portrait){
+   color=key== -5.?vec3(.285,.298,.313):key== -4.?vec3(.59,.599,.615):key== -3.?vec3(.922,.923,.93):vec3(.937,.938,.949);
+  }else if(bone)color=mat>1.5?vec3(.8,.83,.86):vec3(.953,.941,.911);
+  else if(fascia)color=vec3(.785,.849,.878);
+  else color=mix(color,vec3(.991,.984,.974),tendon);
   if(info.w< -1.5)color=mix(vec3(.99,.82,.563),vec3(.999,.881,.702),mat>.5?1.:0.);
-  if(ghost)color=info.w>1.5?vec3(.782,.824,.87):mix(vec3(.808,.711,.681),vec3(.86,.84,.817),bone?1.:.4);
-  if(picked)color=mix(vec3(.108,.403,.95),vec3(.541,.798,1.),tendon*.92);
+  if(ghost&&!portrait)color=info.w>1.5?vec3(.782,.802,.826):vec3(.83,.844,.858);
+  if(picked)color=mix(vec3(.874,.147,.155),vec3(1.,.612,.59),tendon*.81);
   vec3 keyL=normalize(vec3(-.49,.68,.61));
   float lit=max(dot(N,keyL)*.72+.28,0.);
   float fill=max(dot(N,normalize(vec3(.78,.12,.56))),0.);
   float rim=pow(max(0.,1.-N.z),3.);
   float spec=pow(max(0.,dot(N,normalize(keyL+vec3(0,0,1)))),bone?26.:43.);
   float broad=pow(max(0.,dot(N,normalize(vec3(.63,.37,1.)))),17.);
-  float occ=mix(.18,1.,ao);
-  float light=.38+.56*lit+.175*fill+.058*N.y;
-  vec3 under=vec3(.093,.012,.01)*(1.-lit);
-  if(bone||ghost||fascia||picked)under=vec3(.051,.053,.094)*(1.-lit);
+  float occ=mix(.16,1.,ao);
+  float light=.344+.544*lit+.154*fill+.06*N.y;
+  if(portrait)light=mix(light,.81,.16);
+  vec3 under=(picked?vec3(.063,.009,.019):vec3(.039,.045,.058))*(1.-lit);
   vec3 sum=(color*light+under)*strand;
-  sum+=vec3(1.,.927,.873)*spec*(bone?.075:.145)+broad*vec3(.080,.087,.10);
-  sum+=vec3(.34,.374,.46)*rim*(.38+.62*max(0.,N.y));
+  sum+=vec3(1.,.975,.95)*spec*(bone?.06:.091)+broad*vec3(.068,.074,.081);
+  sum+=vec3(.28,.297,.325)*rim*(.33+.67*max(0.,N.y));
   sum+=vec3(1.,.948,.903)*silk*lit;
   sum*=occ;
-  if(ghost)sum=mix(sum,vec3(.955,.967,.988),info.w>1.5?.55:.35);
+  if(key< -2.5)sum+=vec3(.34,.36,.37)*pow(max(0.,dot(N,normalize(vec3(-.17,.215,.97)))),210.);
+  if(ghost)sum=mix(sum,vec3(.97,.974,.985),info.w>1.5?.57:.42);
   ink=vec4(sum,1.);
   float id=info.y+1.;
   label=vec4(mod(id,256.)/255.,floor(id/256.)/255.,N.xy*.5+.5);
@@ -225,7 +231,7 @@ const compositeFS=`#version 300 es
     dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
    }
    col.rgb*=1.-min(.31,ao*.062);
-   if(selected==id)col.rgb+=vec3(.14,.22,.28)*edge;
+   if(selected==id)col.rgb+=vec3(.18,.085,.078)*edge;
    else col.rgb*=1.-edge*.132;
   }
   frag=col;
@@ -321,14 +327,19 @@ function make(canvas){
   function draw(m,style){
    const {vao,offset,type}=arrays[m.i];
    gl.bindVertexArray(vao);gl.uniform3fv(surf.origin,m.min);gl.uniform3fv(surf.dims,m.dims);gl.uniform3fv(surf.axis,m.axis);
-   gl.uniform4f(surf.info,m.k,m.i,m.i===select?1:0,style);
+   const id=m.k===-2?({skin:-2,eye:-3,iris:-4,pupil:-5}[m.part]||-2):m.k;
+   gl.uniform4f(surf.info,id,m.i,m.i===select||state.emphasis?.has(m.k)?1:0,style);
    gl.drawElements(gl.TRIANGLES,m.ni,type,offset);faces+=m.ni/3
   }
   // Bounding-sphere rejection before each draw. Complete unclipped anatomy is always available for picking.
+  // Hand and foot silhouettes are display-only. A close-up or dissection exposes the real layers.
+  const outline=cam.span>.56&&state.mode==='normal'&&!cut&&!state.fascia&&!state.hidden.size&&
+    ![9,16].includes(depthNames.find(t=>t[0]===model.meshes[select]?.k)?.[2]);
   if(probe)draw(model.meshes[select],0);
   else for(const m of model.meshes){
+   if(!outline&&(m.part==='hand'||m.part==='foot'))continue;
    if(m.i===select&&(alone||xray))continue;
-   if(state.hidden.has(m.i)||(!state.fascia&&m.k>=314)||(alone&&m.k!==-1))continue;
+   if(state.hidden.has(m.i)||(!state.fascia&&m.k>=314)||(alone&&m.k>=0))continue;
    const dx=m.mid[0]-cam.center[0],dy=m.mid[1]-cam.center[1],dz=m.mid[2]-cam.center[2];
    const r=m.radius,scale=1-(dx*z[0]+dy*z[1]+dz*z[2]-r)/d;
    if(Math.abs(dx*x[0]+dy*x[1])-r>hw*scale||Math.abs(dx*y[0]+dy*y[1]+dz*y[2])-r>hh*scale)continue;
@@ -387,5 +398,5 @@ function make(canvas){
  }
  return {render,upload,scan,identify,dispose}
 }
-return {make,read,layers,basis,ray,plus,dot}
+return {make,read,layers,basis,ray,plus,dot,includes:k=>valid.has(k)}
 })();
