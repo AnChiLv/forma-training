@@ -149,17 +149,37 @@ function surfaceFS(){
    vec3 side=cross(wn,f);
    side=side*inversesqrt(max(.002,dot(side,side)));
    wn=normalize(wn+details.y*side+details.z*cross(side,wn));
-   strand=mix(1.+1.9*(details.x-1.),1.,.37*tendon);
+   strand=mix(1.+1.34*(details.x-1.),1.,.27*tendon);
    // Soft longitudinal sheen at tendinous insertions, oriented along the local bundle.
    vec3 tangent=f-wn*dot(wn,f);
    vec3 T=view*tangent*inversesqrt(max(.035,dot(tangent,tangent)));
    float oblique=dot(T,normalize(vec3(-.33,.44,1.)));
-   silk=pow(max(0.,1.-oblique*oblique),9.)*(.021+.065*tendon);
+   silk=pow(max(0.,1.-oblique*oblique),9.)*(.019+.049*tendon);
   }
   vec3 N=normalize(view*wn);
   if(N.z<0.)N=-N;
+  vec2 eye=vec2(0.);
   if(portrait){
-   color=key== -5.?vec3(.285,.298,.313):key== -4.?vec3(.59,.599,.615):key== -3.?vec3(.922,.923,.93):vec3(.937,.938,.949);
+   color=vec3(.949,.948,.945)*(1.-.28*mat);
+   if(point.z<.92&&point.z>.67){
+    // Fade the distal tendons into the palmar folds. Both are model-space.
+    float cuff=smoothstep(.835,.891,point.z);
+    float g=(abs(point.x)+.18*point.z-.20*point.y)*1000.;
+    color*=1.-.055*cuff;
+    strand+=cuff*(.013*sin(2.75*g)+.009*sin(4.26*g+.44*cos(.23*g)));
+   }
+   if(key< -2.5){
+    // The eyelid warp flattens the corneal cap. Recover iris roundness
+    // and a continuous specular normal across the three eye surfaces.
+    eye=vec2(point.x-sign(point.x)*.03055,point.z-1.59125)*1000.;
+    float d=length(eye),a=atan(eye.y,eye.x+.00001);
+    float radial=.021*sin(a*42.+.17*sin(a*9.))+.018*sin(a*65.+d*.49);
+    float tone=.50-.135*smoothstep(4.1,5.51,d)+radial;
+    tone=mix(.197,tone,smoothstep(2.14,2.48,d));
+    tone=mix(tone,.852,smoothstep(5.35,5.77,d));
+    color=vec3(tone,tone+.014,tone+.025)*(.98-.24*smoothstep(.1,3.8,eye.y));
+    N=normalize(view*vec3(eye.x,-10.9,eye.y-1.4));
+   }
   }else if(bone)color=mat>1.5?vec3(.8,.83,.86):vec3(.953,.941,.911);
   else if(fascia)color=vec3(.785,.849,.878);
   else color=mix(color,vec3(.991,.984,.974),tendon);
@@ -173,15 +193,18 @@ function surfaceFS(){
   float spec=pow(max(0.,dot(N,normalize(keyL+vec3(0,0,1)))),bone?26.:43.);
   float broad=pow(max(0.,dot(N,normalize(vec3(.63,.37,1.)))),17.);
   float occ=mix(.16,1.,ao);
-  float light=.344+.544*lit+.154*fill+.06*N.y;
-  if(portrait)light=mix(light,.81,.16);
+  float light=.326+.526*lit+.155*fill+.055*N.y;
+  if(portrait)light=.295+.626*lit+.132*fill+.047*N.y;
   vec3 under=(picked?vec3(.063,.009,.019):vec3(.039,.045,.058))*(1.-lit);
   vec3 sum=(color*light+under)*strand;
-  sum+=vec3(1.,.975,.95)*spec*(bone?.06:.091)+broad*vec3(.068,.074,.081);
-  sum+=vec3(.28,.297,.325)*rim*(.33+.67*max(0.,N.y));
+  sum+=(vec3(1.,.975,.95)*spec*(bone?.06:.071)+broad*vec3(.068,.074,.081))*(portrait?.605:1.);
+  sum+=vec3(.28,.297,.325)*rim*(.33+.67*max(0.,N.y))*(portrait?.46:1.);
   sum+=vec3(1.,.948,.903)*silk*lit;
   sum*=occ;
-  if(key< -2.5)sum+=vec3(.34,.36,.37)*pow(max(0.,dot(N,normalize(vec3(-.17,.215,.97)))),210.);
+  if(key< -2.5){
+   float glint=pow(max(0.,dot(N,normalize(vec3(-.161,.001,.987)))),241.);
+   sum+=glint*vec3(.54,.564,.593);
+  }
   if(ghost)sum=mix(sum,vec3(.97,.974,.985),info.w>1.5?.57:.42);
   ink=vec4(sum,1.);
   float id=info.y+1.;
@@ -210,7 +233,17 @@ const compositeFS=`#version 300 es
  }
  void main(){
   vec4 col=texture(colors,uv);
-  if(col.a<.5){frag=vec4(0.);return;}
+  if(col.a<.5){
+   frag=vec4(0.);
+   // Repair single subpixel pinholes between adjacent triangles. Preserve
+   // open silhouettes, the gaps between fingers and the dissection aperture.
+   if(fast==0){
+    vec4 l=texture(colors,uv-vec2(px.x,0)),r=texture(colors,uv+vec2(px.x,0));
+    vec4 t=texture(colors,uv-vec2(0,px.y)),b=texture(colors,uv+vec2(0,px.y));
+    if(l.a+r.a+t.a+b.a>3.97)frag=(l+r+t+b)*.25;
+   }
+   return;
+  }
   vec4 data=texture(ids,uv);
   float id=decode(data.xy);
   if(fast==0){
@@ -219,7 +252,7 @@ const compositeFS=`#version 300 es
    vec3 N=vec3(n,sqrt(max(0.,1.-dot(n,n))));
    float ao=0.,edge=0.;
    vec2 dir=vec2(.924,.383);
-   float r=clamp(.016/meters,8.,41.);
+   float r=clamp(.014/meters,7.,56.);
    for(int i=0;i<12;i++){
     float u=(float(i)+.5)/12.;
     vec2 v=dir*(1.9+u*u*r);
@@ -230,8 +263,8 @@ const compositeFS=`#version 300 es
     if(i<4&&id!=decode(texture(ids,uv+px*dir*1.45).xy))edge+=.25;
     dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
    }
-   col.rgb*=1.-min(.31,ao*.062);
-   if(selected==id)col.rgb+=vec3(.18,.085,.078)*edge;
+   col.rgb*=1.-min(.355,ao*.083);
+   if(selected==id)col.rgb+=vec3(.084,.023,.022)*edge;
    else col.rgb*=1.-edge*.132;
   }
   frag=col;
@@ -332,12 +365,16 @@ function make(canvas){
    gl.drawElements(gl.TRIANGLES,m.ni,type,offset);faces+=m.ni/3
   }
   // Bounding-sphere rejection before each draw. Complete unclipped anatomy is always available for picking.
-  // Hand and foot silhouettes are display-only. A close-up or dissection exposes the real layers.
-  const outline=cam.span>.56&&state.mode==='normal'&&!cut&&!state.fascia&&!state.hidden.size&&
-    ![9,16].includes(depthNames.find(t=>t[0]===model.meshes[select]?.k)?.[2]);
+  // The palm stays detailed at any zoom. Selecting a hand structure exposes its layers.
+  const focus=model.meshes[select],part=depthNames.find(t=>t[0]===focus?.k)?.[2];
+  const outline=state.mode==='normal'&&!cut&&!state.fascia&&!state.hidden.size;
+  // A forearm flexor may be picked through its tendon in the palm.
+  const inHand=p=>p&&Math.abs(p[0])>.244&&p[2]>.66&&p[2]<.902;
+  const hands=outline&&part!==9&&!inHand(state.anchor)&&!inHand(focus?.mid);
+  const feet=outline&&part!==16&&cam.span>.56;
   if(probe)draw(model.meshes[select],0);
   else for(const m of model.meshes){
-   if(!outline&&(m.part==='hand'||m.part==='foot'))continue;
+   if((!hands&&m.part==='hand')||(!feet&&m.part==='foot'))continue;
    if(m.i===select&&(alone||xray))continue;
    if(state.hidden.has(m.i)||(!state.fascia&&m.k>=314)||(alone&&m.k>=0))continue;
    const dx=m.mid[0]-cam.center[0],dy=m.mid[1]-cam.center[1],dz=m.mid[2]-cam.center[2];

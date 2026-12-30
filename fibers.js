@@ -199,6 +199,13 @@ vec2 formaStrands(float x,float z) {
  float i=floor(z), f=fract(z);
  return mix(formaBands(x+i*47.61),formaBands(x+(i+1.)*47.61),f*f*(3.-2.*f));
 }
+// Rounded fascicle ridges with a slimmer dark interval. Filter each octave in
+// the projected pixel footprint. The phase is anchored to the muscle, not the view.
+vec2 formaRidge(float phase) {
+ float t=6.2831853*phase;
+ float w=cos(t),g=sin(t);
+ return vec2(.54*w-.32*w*w+.106,g*(.63-.56*w));
+}
 vec3 fiberDetail(vec3 p,vec3 n,vec3 axis,float pixel) {
  vec3 u=formaFiberU;
  vec3 coords=formaFiberUV;
@@ -206,38 +213,56 @@ vec3 fiberDetail(vec3 p,vec3 n,vec3 axis,float pixel) {
   u=formaPerp(axis);
   coords=formaProject(p,axis,u);
  }
- // Bands are continuous in one local plane across the anatomical surface.
- // Near an end-on view, fade naturally instead of crosshatching the surface.
- float aspect=dot(cross(n,axis),u);
- float gain=smoothstep(.06,.82,abs(aspect));
- float x=coords.x*1000., z=coords.z*1000.;
- float sz=max(fwidth(x),abs(pixel)*800.);
- float bend=.61*sin(.031*x+.024*z)+.11*sin(.076*x-.049*z)+.14*sin(.09*x+.017*z);
+ vec3 crossTrack=cross(n,axis);
+ float aspect=dot(crossTrack,u);
+ float gain=smoothstep(.03,.64,abs(aspect));
+ float x=coords.x*1000., y=coords.y*1000., z=coords.z*1000.;
+ // Slight waviness, space between bundles and individual fibres vary
+ // independently. Avoid phase jumps where two adjacent vertices meet.
+ float bend=.64*sin(.025*x+.021*z)+.18*sin(.092*x-.036*z)+.11*sin(.119*x+.059*z);
  x+=bend;
- float closeUp=1.-smoothstep(.000065,.000212,abs(pixel));
- vec2 coarse=formaBands(x*.453+z*.0042);
- vec2 med=formaBands(x*1.07+coarse.x*.22-z*.0051+312.15);
- vec2 fine=formaBands(x*2.16+coarse.x*.49+med.x*.17+z*.0046-118.13);
- vec2 ultra=formaBands(x*4.11+coarse.x*.84+med.x*.34+fine.x*.12-z*.009+415.);
- vec4 keep=1.-smoothstep(vec4(.67,.285,.142,.06),vec4(2.,.85,.42,.224),vec4(sz));
- vec4 weight=gain*vec4(.047,.069,.1,.078)*keep;
- vec2 tracks=mat4x2(coarse,med,fine,ultra)*weight;
- float along=tracks.x*bend*.13;
- if(closeUp>0.) {
-  // Distort only the close-up detail, keeping existing ridges stationary on zoom.
-  float strand=x+.118*coarse.x+.065*med.x+.026*fine.x;
-  float v=z+.33*med.x+.76*coarse.x;
-  strand+=.092*formaBands(.34*strand+.085*v).x+.031*formaBands(.143*v-.71*strand).x;
-  vec2 taper=formaStrands(3.71*strand+70.3,.16*v+.17*fine.x);
-  vec2 filament=formaStrands(6.89*strand+.15*ultra.x,.093*v+.23*coarse.x);
-  vec2 grain=formaStrands(11.37*strand+.23*taper.x,.52*v+.31*fine.x);
-  vec3 visible=1.-smoothstep(vec3(.07,.041,.025),vec3(.21,.123,.074),vec3(sz));
-  vec2 detail=mat3x2(taper,filament,grain)*(visible*vec3(.062,.076,.063));
-  tracks*=1.-.14*closeUp*visible.x;
-  tracks+=closeUp*gain*detail*vec2(.94,1.42);
-  along+=closeUp*gain*visible.x*(.011*taper.y+.009*filament.x*visible.y);
+ float sz=max(length(vec2(dFdx(x),dFdy(x))),abs(pixel)*480.);
+ float sideSz=max(length(vec2(dFdx(y),dFdy(y))),abs(pixel)*480.);
+ vec2 broad=formaStrands(.174*x+.0032*z,.014*z);
+ float path=x+.55*broad.x+.15*sin(.46*x+.026*z);
+ vec2 cords=formaStrands(.336*path+.0018*z,.018*z+23.);
+ vec2 flutes=formaRidge(.354*path+.09*cords.x);
+ float s=path+.19*cords.x+.046*sin(1.74*x+.055*z);
+ vec2 group=formaStrands(.736*s-.009*z,.027*z+.08*cords.y);
+ vec2 fibril=formaRidge(.907*s+.14*group.x+.01*z);
+ vec4 keep=1.-smoothstep(vec4(1.75,.88,.41,.29),vec4(3.5,1.65,.93,.589),vec4(sz));
+ vec2 tracks=mat4x2(broad,cords,group,fibril)*(vec4(.046,.045,.068,.085)*keep);
+ tracks+=flutes*keep.y*(.061+.027*group.x);
+ float closeUp=1.-smoothstep(.155,.46,sz);
+ if(closeUp>0.){
+  float h=s+.076*group.x+.036*sin(.18*z+1.82*s);
+  vec2 twine=formaStrands(1.62*h+.008*z,.053*z+.04*cords.x);
+  vec2 filament=formaRidge(1.67*h+.15*twine.x-.0085*z);
+  vec2 fine=formaStrands(3.55*h+.23*twine.y,.088*z+.09*group.y);
+  vec2 silk=formaRidge(4.55*h+.34*twine.x+.13*fine.x);
+  vec4 vis=1.-smoothstep(vec4(.205,.127,.086,.054),vec4(.49,.315,.213,.113),vec4(sz));
+  tracks+=closeUp*mat4x2(twine,filament,fine,silk)*(vis*vec4(.055,.076,.064,.062));
+  if(sz<.115) {
+   vec2 grain=formaStrands(8.7*h+.11*fine.x,.30*z+.06*cords.y);
+   tracks+=grain*(1.-smoothstep(.034,.115,sz))*.064;
+  }
  }
- return vec3(clamp(1.+tracks.x,.81,1.15),clamp(.74*sign(aspect)*tracks.y,-.12,.12),along);
+ // Carry the striations around the edges of rounded bellies. A secondary
+ // projection takes over as the primary one becomes tangent to the surface.
+ float around=dot(crossTrack,cross(axis,u));
+ vec2 flank=vec2(0.);
+ if(gain<.999){
+  float b=y+.5*sin(.056*y+.029*z)+.13*sin(.096*y-.071*z);
+  vec2 l=formaStrands(.336*b+.002*z,.02*z);
+  vec2 m=formaStrands(.86*b+.15*l.x,.026*z);
+  flank=(l*.074+formaRidge(.342*b+.09*l.x)*.063)*(1.-smoothstep(.95,1.68,sideSz));
+  flank+=m*.091*(1.-smoothstep(.39,.81,sideSz));
+  flank+=formaRidge(1.26*b+.12*m.x)*.078*(1.-smoothstep(.18,.409,sideSz));
+ }
+ float sideGain=(1.-gain)*smoothstep(.1,.76,abs(around));
+ float tone=tracks.x*gain+flank.x*sideGain;
+ float slope=tracks.y*sign(aspect)*gain+flank.y*sign(around)*sideGain;
+ return vec3(clamp(1.+tone,.77,1.14),clamp(1.28*slope,-.218,.218),.017*cords.x);
 }
 `;
  return {axis,glsl}

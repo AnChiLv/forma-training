@@ -853,10 +853,10 @@ async function mount(){
 }
 function credits(){
  return `<details class="avCredits"><summary>模型范围、来源与使用许可</summary>
- <p>模型含 177 个肌肉、分部或肌群条目、17 个筋膜或腱膜条目和跟腱。另有 207 个骨骼、软骨等参照网格。左右同名结构可分别选取。体型经过艺术调整，腹壁采用展开前鞘的示意。头部仅显示外形，手足放大后可查看内部结构。模型省略脂肪、内脏、神经血管及部分肌肉，仅供学习。</p>
+ <p>模型含 177 个肌肉、分部或肌群条目、17 个筋膜或腱膜条目和跟腱。另有 207 个骨骼、软骨等参照网格。左右同名结构可分别选取。体型经过艺术调整，腹壁采用展开前鞘的示意。头部仅显示外形。放大手部可观察手型，点中手部结构后可查看内部。放大足部可查看足部结构。模型省略脂肪、内脏、神经血管及部分肌肉，仅供学习。</p>
  <p>肌束表面纹理按主要方向示意，不代表单根纤维或实时激活。分层按当前视线与模型相交的先后顺序排列。局部窗按圆心经过的结构，在窗内逐项隐藏，仅用于比较遮挡关系。暖色骨骼表示解剖参照，颜色范围不代表精确附着面。相邻组织不一定互相接触，源模型也有简化与交叉。透视和单独看模式下，选中结构优先显示在参照物前。</p>
  <p>源自 ${link('Z-Anatomy 2023','https://github.com/Z-Anatomy/Models-of-human-anatomy')}，人体模型作者 Kousaku Okubo、Gauthier Kervyn · ${link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')}。原始数据 BodyParts3D, © The Database Center for Life Science · ${link('CC BY 4.0','https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html')}。</p>
- <p>头部基于 Dan Ulrich 的 ${link('Blender Studio · Human Base Meshes','https://www.blender.org/download/demo-files/')}（CC0）重新塑形。改编包括全身体型雕塑、手足外形、网格筛选与细分、斜方肌上下分部按所在位置订正、中文标注、光照遮蔽、肌腱混合、肌束方向示意。全精度模型有 3,276,479 个三角面，旋转预览使用精简网格。可查阅 ${link('OpenStax 肌束排列','https://openstax.org/books/anatomy-and-physiology-2e/pages/11-1-interactions-of-skeletal-muscles-their-fascicle-arrangement-and-their-lever-systems')}。模型与专用阅读器按 ${link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')} 共享。</p>
+ <p>头部和双手基于 Dan Ulrich 的 ${link('Blender Studio · Human Base Meshes','https://www.blender.org/download/demo-files/')}（CC0）重新塑形。改编包括全身体型雕塑、手足外形、网格筛选与细分、斜方肌上下分部按所在位置订正、中文标注、光照遮蔽、肌腱混合、肌束方向示意。全精度模型有 3,469,903 个三角面，旋转预览使用精简网格。可查阅 ${link('OpenStax 肌束排列','https://openstax.org/books/anatomy-and-physiology-2e/pages/11-1-interactions-of-skeletal-muscles-their-fascicle-arrangement-and-their-lever-systems')}。模型与专用阅读器按 ${link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')} 共享。</p>
  <p>${window.EMBEDDED?'模型、标注与阅读器内嵌在当前文件中。':['anatomy-webgl.js','volume.js','volume.css','depth-data.js','anatomy-notes.js','fibers.js','dissection.js','assets/depth/body.f3','assets/depth/quick.f3'].map(t=>'<a href="./'+t+'" download>'+t.split('/').pop()+'</a>').join(' · ')}</p></details>`
 }
 function page(){
