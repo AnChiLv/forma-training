@@ -1,0 +1,192 @@
+/* Forma anatomy reader */
+.bar nav{gap:clamp(16px,1.75vw,27px)}
+.mx{--mxLine:#e4e8f0;--mxBlue:#1948d2;--mxTint:#edf3ff;--mxPad:clamp(18px,2vw,26px)}
+.mx h1,.mx h2,.mx h3{letter-spacing:-.025em}
+.mx p,.mxShow p{font-size:1rem;line-height:1.75;color:#49546a}
+.mx p+p,.mx h3+p,.mx h2+p,.mxInfo .refitem{margin-top:9px}
+.mx .mxSmall,.mxLegend,.mx .mxTitle p{font-size:.885rem;color:#636f82}
+.mxBar,.mxTitle,.mxActions,.mxTeamChoices,.mxMobileList,.mxItem,.mxSearch,.mxTrap{display:flex;align-items:center}
+.mxBar,.mxTitle,.mxItem{justify-content:space-between}
+.mxBar{margin:0 0 22px;gap:14px}
+.mxSplit{display:grid;grid-template-columns:238px minmax(0,1fr);gap:20px;align-items:start}
+.mxSide{position:sticky;top:16px;padding:17px 13px 12px;align-self:start}
+.mxSide h3{display:flex;justify-content:space-between;align-items:center;margin:1px 5px 13px}
+.mxSide h3 small{font-weight:500;font-size:14px}
+.mxSwitch{display:flex;align-items:stretch;gap:3px;padding:4px;border-radius:12px;background:#f0f2f6}
+.mxSwitch button,.mxTrap button,.mxMobileList>div button,.mxActions>button:not(.secondary,.primary,.softbtn,.textbtn){
+ padding:7px 12px;color:#46546a;font-weight:550;border-radius:9px;font-size:14px;white-space:nowrap;min-height:35px}
+.mxSwitch button{flex:1}
+.mxSwitch button.ison{color:var(--mxBlue);background:white;box-shadow:0 1px 5px #162a5316}
+.mxSwitch.mxTabs{background:#e9edf4}
+.mxSwitch.mxTabs button{font-size:15px;padding:9px 17px}
+.mxFilter{display:grid;gap:10px;margin-bottom:13px}
+.mxSearch,.mxSelect select{width:100%;border-radius:11px;border:1px solid #dce0ec;background:#fff;padding:7px 11px;min-height:44px;gap:7px}
+.mxSearch{color:#60728d;cursor:text}
+.mxSearch:focus-within{border-color:#7598fc}
+.mxSearch input{width:100%;min-width:0;outline:none;border:0;border-radius:0;padding:0;color:var(--ink);background:transparent}
+.mxSearch input::placeholder{color:#69748a}
+.mxSelect{position:relative}
+.mxSelect select{appearance:none;-webkit-appearance:none;font-size:15px;color:#283247}
+.mxSelect svg{position:absolute;top:50%;right:12px;transform:translateY(-50%);pointer-events:none}
+.mxDirectory{overflow:auto;max-height:max(268px,calc(100dvh - 328px));overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9e0ee transparent;padding-right:3px}
+.mxPart>strong{display:block;font-weight:550;font-size:14px;color:#65738b;margin:12px 10px 6px}
+.mxPart:first-child>strong{margin-top:3px}
+.mxItem{padding:9px 11px;border-radius:9px;width:100%;min-height:42px;font-weight:500}
+.mxItem small{color:#687488;white-space:nowrap}
+.mxItem:hover,.mxRelated:hover,.mxActors button:hover{background:#f5f8ff}
+.mxItem.ison,.mxItem.ison small,.mxActors .ison,.mxActors .ison span{background:var(--mxTint);color:var(--mxBlue)}
+.mxItem.ison,.mxActors .ison{font-weight:650}
+.mxEmpty{padding:10px 0}
+.mxMobileList{display:none}
+.mxMain,.mxMain>*{min-width:0}
+.mxCard,.mxInfo{padding:var(--mxPad)}
+.mxTitle small{display:block;font-size:14px;color:var(--mxBlue);font-weight:550}
+.mxTitle h2{font-size:1.65rem;margin:4px 0 0}
+.mx .mxTitle p{margin:0}
+.mxHeroGrid,.mxTeamGrid,.mxLower{display:grid;grid-template-columns:1.06fr 1fr;gap:26px;align-items:start;margin-top:20px}
+.mxHeroGrid>div,.mxLower>*,.mxTeamGrid>*{min-width:0}
+.mxHeroGrid .mxSwitch button,.mxShow .mxSwitch button{padding:6px 9px}
+.mxCanvas{width:100%;height:clamp(260px,29vw,348px);border-radius:13px;overflow:hidden;margin:13px 0 6px;display:grid;place-items:center;position:relative;background:#f7f9fc;cursor:zoom-in;isolation:isolate}
+.mxCanvas>span{position:absolute;top:10px;right:10px;border:1px solid #e0e5ec;background:#fffffff2;color:#20304a;padding:9px;border-radius:11px}
+.mxCanvas:has(svg){background:white}
+.mxBone,.mxPlate{display:block;width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+.mxCanvas>.mxBone,.mxCanvas>.mxPlate{position:absolute;inset:0}
+.mxLegend{line-height:1.6;text-align:center;padding:4px 0}
+.mxExplain{padding:5px 0 0}
+.mxExplain h3,.mxCard h3{font-size:1.05rem}
+.mxAttach{padding:15px 16px;border-radius:13px;background:#f5f8ff;display:grid;gap:14px;margin:18px 0}
+.mxAttach>div{display:grid;grid-template-columns:38px 1fr;gap:6px;position:relative;line-height:1.65}
+.mxAttach b{color:#2352cb;font-size:.94rem}
+.mxAttach span{color:#313e56}
+.mxLower{gap:18px;grid-template-columns:1fr 1fr;align-items:stretch}
+.mxLower>div{display:grid;gap:18px}
+.mxActions,.mxTrap{flex-wrap:wrap;gap:10px;margin-top:13px}
+.mxActions .textbtn{font-size:15px;min-height:37px}
+.mxActions>button:not(.secondary,.primary,.softbtn,.textbtn),.mxTrap button,.mxMobileList>div button{border:1px solid #dee3ed;background:white;min-height:39px;padding:7px 14px}
+.mxActions>button.ison:not(.secondary,.primary,.softbtn,.textbtn),.mxTrap .ison,.mxMobileList>div button.ison{background:#2659e9;border-color:#2659e9;color:white}
+.mxTeamChoices{margin:0 0 15px}
+.mxRelations{margin-top:10px}
+.mxRelated{display:block;border-radius:0;width:100%;padding:13px 2px;border-bottom:1px solid #e9ecf4;font-size:16px;line-height:1.65}
+.mxRelated:last-child{border:0;padding-bottom:0}
+.mxRelated b{color:var(--mxBlue);display:block;margin-bottom:4px}
+.mxRelated span{color:#4c576b}
+.mx .exrow{margin-top:8px}
+.mxInfo{margin-top:18px}
+.mxInfo summary{font-size:16px}
+.mxInfo[open] summary{margin-bottom:12px}
+.mxInfo p+h3,.mxInfo .refitem+h3{margin-top:20px}
+.mxInfo a{font-size:15px}
+.mxPan{height:auto;max-height:54vh;max-height:54dvh;overflow:auto;overscroll-behavior:contain;margin-top:12px;border-radius:12px;background:#f7f9fc}
+.mxPan>div{display:grid;place-items:center}
+.mxPan>div .mxBone,.mxPan>div .mxPlate{grid-area:1/1;min-height:0;max-height:100%;min-width:0}
+.mxShow .mxActions{justify-content:center;margin:15px 0}
+.mxShow .mxSwitch{max-width:485px;margin:auto}
+.mxTeamImg{width:100%;height:clamp(300px,31vw,390px);border-radius:13px;overflow:hidden;background:#f6f8fc}
+.mxPrimary button{margin-top:10px}
+.mxActors{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mxActors button{padding:12px 14px;border:1px solid var(--mxLine);border-radius:12px;align-items:flex-start;flex-direction:column;gap:3px}
+.mxActors span{font-size:14px;color:#5b6780}
+.mxActors button.ison{border-color:#94b5ff}
+.mxTeamText,.mxCaution,.mxNoPress{margin:18px 0;padding:18px 20px;border-radius:14px;line-height:1.65}
+.mxTeamText{background:#f0f5ff}
+.mxTeamText h3,.mxTeamText small{color:#214cb9}
+.mxTeamText small{font-size:.94rem;display:block;margin:0 0 4px}
+.mxCaution,.mxNoPress{background:#fff6e7;color:#844113}
+.mxNoPress,.mxCaution p{font-size:15px;color:#6c411b}
+.mxCaution p{margin-top:5px}
+.mxSteps details{border-top:1px solid var(--mxLine);padding:12px 0}
+.mxSteps summary{font-size:1rem;padding:4px 0}
+.mxSteps p{padding:7px 0 0}
+.mxSteps+.mxSmall{margin-top:8px}
+.mxLower+.mxCard{margin-top:18px}
+.mxMark{cursor:pointer}
+.mxCut{width:100%;margin:16px 0}
+.mxLower .infocard{min-width:0}
+.mxLower .infocard>p:last-of-type{margin-top:16px}
+.mxPicker .mxDirectory{max-height:none;margin:0;padding:0;overflow:visible}
+.mxPicker .mxFilter{background:#fff;position:sticky;top:0;z-index:2;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mxPicker .mxItem{min-height:47px}
+.mxPicker .mxSearch input{min-height:30px}
+.mxPicker .mxPart{display:grid;grid-template-columns:1fr 1fr;gap:1px 5px}
+.mxPicker .mxPart strong{grid-column:1/-1}
+.mxPicker .mxPart small{display:none}
+.mxFilter input{font-size:16px}
+
+@media(max-width:1090px){
+ .bar nav{gap:13px}.bar .navbtn{font-size:13.5px;gap:4px}
+ .mxSplit{grid-template-columns:213px minmax(0,1fr);gap:13px}
+ .mxHeroGrid{grid-template-columns:1fr 1fr;gap:18px}
+ .mxHeroGrid .mxSwitch button{padding:6px}
+ .mxLower,.mxLower>div{gap:12px}
+}
+@media(min-width:761px) and (max-width:955px){
+ .navcompact{display:inline}.navfull{display:none}.bar nav{gap:21px}.bar .navbtn{font-size:14px}
+ .mxHeroGrid{grid-template-columns:1fr}
+ .mxCanvas{height:320px}
+ .mxBar h1{font-size:25px}
+ .mxMain .mxLower{grid-template-columns:1fr}
+ .mxLower .dots{grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .bar nav{gap:0}
+ .bar .navbtn{font-size:13px;min-width:0;gap:3px}
+ .mxBar{display:block;margin-bottom:13px}
+ .mxBar h1{font-size:23px;margin-bottom:12px}
+ .mxSwitch.mxTabs button{font-size:14px;padding:7px 4px;min-height:37px}
+ .mxSwitch.mxTabs button:last-child{flex:1.16}
+ .mxSplit{display:block}
+ .mxSide{display:none}
+ .mxMobileList{display:flex;gap:9px;margin-bottom:13px}
+ .mxMobileList .secondary{flex:none;min-height:42px;font-size:14px;padding:8px 11px}
+ .mxMobileList>div,.mxTeamChoices{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;scrollbar-width:none;mask-image:linear-gradient(to right,#000 calc(100% - 11px),transparent);padding-right:10px}
+ .mxMobileList>div button,.mxTeamChoices>button{min-height:42px;flex:none}
+ .mxHeroGrid,.mxLower,.mxTeamGrid{grid-template-columns:1fr;gap:13px;margin-top:13px}
+ .mxTitle h2{font-size:1.42rem;margin:2px 0}
+ .mxCard h2{font-size:1.24rem}
+ .mxCard .mxTitle h2{font-size:1.4rem}
+ .mxTitle .softbtn{padding:9px 11px;font-size:14px}
+ .mxCanvas,.mxTeamImg{height:clamp(223px,67vw,310px);margin-top:10px}
+ .mxTeamImg{margin:0}
+ .mxSwitch button,.mxHeroGrid .mxSwitch button,.mxShow .mxSwitch button{min-height:37px;padding:6px 4px}
+ .mxActors{display:flex;overflow-x:auto;gap:6px;scrollbar-width:thin}
+ .mxActors button{white-space:nowrap;gap:0;flex:none;padding:8px 12px}
+ .mxTeamText,.mxCaution,.mxNoPress{padding:14px 15px;margin:14px 0}
+ .mxCut{margin:8px 0}
+ .mxCard p,.mxAttach span{line-height:1.65}
+ .mxExplain{padding:0}
+ .mxAttach{padding:13px 12px;gap:10px;margin:12px 0}
+ .mxDirectory{overscroll-behavior:auto}
+ .mxInfo{padding:15px 16px}
+ .mxShow .mxActions,.mxActions,.mxTrap{gap:7px}
+ .mxShow .mxActions>button:not(.secondary),.mxTrap button{padding:7px 11px}
+ .mxLegend,.mx .mxSmall{font-size:14px}
+ .mxActions>button:not(.secondary,.primary,.softbtn,.textbtn){padding:8px 12px;font-size:15px}
+ .mxShow .mxPan{max-height:50dvh}
+}
+@media(max-width:372px){
+ .mx{--mxPad:13px}
+ .mxSwitch.mxTabs button{font-size:13px;padding:6px 1px}
+ .mxTitle .softbtn svg{display:none}
+ .mx .mxTitle p{font-size:13px}
+ .mxHeroGrid .mxSwitch button,.mxShow .mxSwitch button{font-size:13px;padding:4px}
+ .mxTitle h2{font-size:1.2rem}
+ .mxPicker .mxItem{padding:7px 4px}
+ .mxPicker .mxPart{grid-template-columns:1fr}
+ .mxPicker .mxPart small{display:inline}
+ .mxShow .mxActions>button:not(.secondary){padding:7px}
+ .mxSwitch{gap:2px}
+}
+
+.mxCanvas:has(.mxBone),.mxTeamImg:has(.mxBone){width:min(100%,clamp(260px,29vw,348px));margin-inline:auto}
+.mxTeamImg:has(.mxBone){height:auto;aspect-ratio:1}
+.mxSearch input[type=search]{min-height:28px;border:none}
+.mxSide .mxDirectory{max-height:max(250px,calc(100dvh - 294px))}
+.mxShow .mxPan>div{display:block;position:relative}
+.mxShow .mxPan .mxPlate,.mxShow .mxPan .mxBone{position:absolute;inset:0}
+@media(max-width:760px){
+ .mxCanvas:has(.mxBone),.mxTeamImg:has(.mxBone){width:min(100%,clamp(223px,67vw,310px))}
+ .mxPan{touch-action:pan-x pan-y pinch-zoom}
+}
+@media(max-height:600px){
+ .mxPicker .mxFilter,.mxSide{position:static}
+}

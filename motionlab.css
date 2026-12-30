@@ -1,0 +1,156 @@
+/* The map, movement model and transport use the same spacing in the reader and in exercise sheets. */
+.blLaunch{margin:6px 0 13px;gap:7px}
+.bl,.kn,.blRight,.blMap,.blTop,.blGrid,.blExample,.blFrame,.blCaption,.knRelief,.knTime,.blTime{min-width:0}
+.blTop,.blGrid,.blExample,.knAnatomy,.knOptions{display:grid;align-items:start}
+.blTop{grid-template-columns:minmax(0,1fr) 205px;gap:14px;align-items:center;border-bottom:1px solid #e9edf5;padding-bottom:15px}
+.blChoices,.blParts,.blLinks,.knToolbar,.blKey,.knTransport,.blFoot>div,.knHeading{display:flex;align-items:center;gap:8px}
+.blChoices,.blParts{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d9e2f1 transparent;padding-bottom:3px}
+.blChoices button,.blParts button{min-height:38px;color:#3e5275;background:#f3f6fb;border:1px solid transparent;padding:8px 12px;font-size:.91rem;border-radius:10px;font-weight:550;white-space:nowrap;flex-shrink:0}
+.blChoices button.ison,.blParts button.ison{background:#2257e8;color:#fff}
+.blTop .mxSelect select{padding-right:33px;font-weight:550}
+.blGrid{grid-template-columns:1.12fr 1fr;gap:clamp(16px,2.1vw,32px);margin-top:19px}
+.blFilter{max-width:355px;margin:0 auto 10px}
+.blStage{position:relative;background:#fff;border:1px solid #e5ecf6;overflow:hidden;border-radius:15px;isolation:isolate}
+.blSvg{width:100%;aspect-ratio:1.2;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.blViews{display:flex;align-items:stretch;border-bottom:1px solid #e9eef6;gap:3px;margin:0 auto 9px;width:100%;max-width:430px}
+.blViews button{flex:1;position:relative;font-size:.91rem;white-space:nowrap;min-height:37px;font-weight:550;color:#50607b;padding:4px 2px}
+.blViews button:last-child{flex:1.3}
+.blViews button.ison{color:#1851de}
+.blViews button.ison:after{content:"";position:absolute;width:56%;height:3px;border-radius:3px;background:#285bfa;bottom:-1px;left:22%}
+.blViews button:hover{background:#f3f6ff;border-radius:8px}
+.blStage[data-view=all] .blSvg{aspect-ratio:1}
+.blStage:is([data-view=front],[data-view=rear]) .blSvg{aspect-ratio:566/1254;height:clamp(360px,55svh,570px);max-height:none;margin:auto;width:auto;max-width:100%}
+.blStage[data-view=all] .blZoom,.blStage[data-view=front] .blZoom,.blStage[data-view=rear] .blZoom{position:relative;width:max-content;margin:4px auto 8px;bottom:auto;right:auto}
+.blStage:is([data-view=front],[data-view=rear],[data-view=all]){background:linear-gradient(#fff 90%,#f8faff)}
+.blStage .blTag path{pointer-events:none}
+.blChosen{color:#a44112;font-weight:600;white-space:nowrap}
+.blShape{pointer-events:visibleFill}
+.blEnlarged .blSvg{cursor:grab}.blEnlarged .blSvg:active{cursor:grabbing}
+.blShape,.blTag{cursor:pointer}
+.blColors{mix-blend-mode:multiply}
+.blSvg,.blSvg *,.plate svg,.plate svg *{-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.blShape:hover path:not([fill="none"]):not([fill="#ff8a39"]){fill-opacity:.64}}
+.blZoom{display:flex;position:absolute;bottom:8px;right:8px;background:#fffffff5;border:1px solid #dae3ef;box-shadow:0 2px 8px #15377712;border-radius:11px;overflow:hidden}
+.blZoom button{height:36px;width:36px;font-size:20px;color:#2354cd}
+.blZoom .blZoomVal{width:49px;font-size:14px;color:#425571;font-variant-numeric:tabular-nums}
+.blKey{justify-content:center;gap:5px;padding:10px 0 13px;color:#485c77;font-size:.875rem}
+.blKey i,.knKey i{display:inline-block;height:10px;width:10px;border-radius:3px;background:#2656ef}
+.blKey i+i{margin-left:10px;background:#008d7e}.blKey i:last-of-type{background:#ed6c2e}
+.blParts{flex-wrap:wrap;justify-content:center;gap:6px}
+.blParts button{font-size:.875rem;min-height:35px;padding:6px 10px}
+.blParts button.ison{color:#174fd5;border-color:#aec6ff;background:#eaf1ff}
+.blExample{grid-template-columns:1.24fr 1fr;background:#f5f8fd;border-radius:16px;align-items:center;overflow:hidden}
+.blFrame svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.blCaption{padding:12px 12px 12px 5px;display:grid;gap:8px}
+.blCaption b{font-size:1.06rem;font-weight:650}
+.blTarget{color:#a44013;font-size:1rem;font-weight:600}
+.blCaption .blNow{color:#425978;font-size:.9rem;line-height:1.55}
+.knTransport{gap:12px;padding:8px 0}
+.knTransport button{background:#eaf1ff;border-radius:11px;color:#1b4fd2;min-width:44px;height:39px;font-size:.95rem;font-weight:600}
+.knTransport button:first-child{background:#295bea;color:white}
+.knTransport input[type=range]{width:0;flex:1;accent-color:#2458e7;min-height:37px;padding:0;border:none;background:none;box-shadow:none;cursor:pointer}
+.blPhases{display:flex;gap:6px}
+.blPhases button{flex:1;background:#f1f4f9;min-height:40px;border:1px solid transparent;border-radius:10px;color:#56657f;font-size:.93rem;padding:6px 5px;font-weight:550}
+.blPhases button.ison{background:#e7efff;border-color:#bfd3ff;color:#174cca}
+.mx .blCue{margin-top:10px;min-height:5.2em;color:#2d3e58;line-height:1.65}
+.blDetail{border-top:1px solid #e3eaf4;margin-top:10px;padding-top:13px}
+.blDetail h3{display:flex;align-items:center;gap:10px}
+.blDetail h3 span{padding:2px 8px;color:#75502e;font-weight:500;background:#fff3df;font-size:.875rem;border-radius:8px}
+.blLinks,.knToolbar{gap:7px;flex-wrap:wrap;margin-top:12px}
+.blLinks button,.knToolbar button{padding:8px 12px;min-height:38px;font-size:.91rem}
+.blLinks .textbtn{padding:6px}
+.blFoot{border-top:1px solid var(--mxLine);margin-top:18px;padding-top:12px}
+.blFoot>div{font-size:.91rem;gap:13px;align-items:baseline}
+.blFoot b{font-weight:550;min-width:5.2em;color:#394b69;white-space:nowrap}
+.blFoot .chips{margin:3px 0}
+.blRead{margin-top:14px;color:#475977}
+.blRead summary{padding:7px 0;font-size:.94rem}
+.blRead p{margin:8px 0}
+.mxTeams{margin-top:25px;scroll-margin-top:28px}
+.mxTeams>h2{margin:15px 0}
+.knDrawing{background:radial-gradient(ellipse at 50% 45%,#fff,#f2f6fe);border-radius:16px;position:relative;overflow:hidden}
+.knDrawing svg{display:block;width:100%;height:auto;max-height:318px}
+.knDrawing small{position:absolute;top:10px;left:10px;color:#455876;background:#ffffffed;padding:3px 7px;border-radius:7px;font-size:.875rem;max-width:65%;line-height:1.45}
+.knKey,.knLegend{color:#5c6c83;font-size:.9rem;line-height:1.65;margin:9px 0;text-align:center}
+.knKey b{color:#b03636}.knKey i{border-radius:50%}
+.knLegend{text-align:left}.knAnatomy .mxAttach{margin:0}.knAnatomy h3:not(:first-child){margin-top:14px}
+.knHeading{margin-bottom:12px;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.knHeading strong{color:#1a684e;font-size:.9rem;font-weight:550}
+.knRelief p{margin-top:12px}
+.knWarn{padding:12px 15px;background:#fff5df;border-radius:12px}
+.knRef{font-size:.9rem;margin-top:14px}
+.knHub{padding:16px 0 24px}
+.knOptions{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:14px}
+.knOptions button{background:#eff5ff;color:#2146ad;padding:12px 13px;align-items:flex-start;flex-direction:column;gap:6px;border-radius:12px;text-align:left}
+.knOptions button span{font-size:.89rem;color:#405475}
+.bl button:focus-visible,.kn button:focus-visible{outline:2px solid #144bcc;outline-offset:-2px}
+@media(min-width:1050px){
+ .blChoices{flex-wrap:wrap;gap:6px}
+ .blTop{grid-template-columns:minmax(0,1fr) 215px}
+ .blChoices button{padding:7px 10px}
+}
+@media(max-width:830px){
+ .blTop{display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+ .blChoices,.blTop .mxSelect{width:100%}.blChoices{scrollbar-width:none}
+ .blGrid{grid-template-columns:minmax(0,1fr);gap:11px;margin-top:9px}
+ .blMap{max-width:550px;margin:auto;width:100%}
+ .blMap .mxSwitch button{min-height:35px;font-size:.91rem}
+ .blExample{grid-template-columns:minmax(0,43%) minmax(0,1fr)}
+ .blFrame svg{max-height:180px}
+ .blCaption{gap:4px}.blCaption b{font-size:1rem}
+ .blCaption .blNow,.blCaption .blTarget{font-size:.875rem}
+ .blParts{justify-content:start;flex-wrap:nowrap;scrollbar-width:none}
+ .blParts button{min-height:36px}
+ .blKey{padding:7px 0}.knTransport{padding:6px 0}
+ .blFoot>div{align-items:flex-start;flex-direction:column;gap:4px;margin:8px 0}
+ .mx .blCue{min-height:0}
+ .blLink{flex-wrap:wrap}
+ .blCard{padding:13px}
+ .blFilter{margin:0 auto 6px}
+ .blZoom{bottom:5px;right:5px}.blZoom button{width:34px;height:34px}
+ .knToolbar button{padding:7px 10px;font-size:.88rem}
+ .knDrawing svg{max-height:260px}
+ .knRelief .knDrawing svg{max-height:215px}
+}
+@media(max-width:370px){.blCard{padding:10px}.blKey{font-size:.8rem}.knToolbar button{padding:5px 8px}.knToolbar{gap:5px}.knOptions{grid-template-columns:1fr 1fr}}
+
+.blCompare{margin:13px 0 0;padding:12px 14px;border-radius:14px;background:#f6f8fd;display:grid;gap:8px}
+.blCompare .mxSelect select{padding-right:32px;min-height:39px}
+.blCompare p{margin:0;line-height:1.62}
+@media(max-width:830px){
+ .blMap{display:contents}
+ .blViews{margin-bottom:0}
+ .blViews button{min-height:34px;font-size:14px}
+ .blFilter{width:100%;max-width:none;margin:0}
+ .blCompare{order:5;margin:1px 0}
+ .blGrid{gap:7px}
+ .blSvg{max-height:390px}
+ .blKey{padding:1px 0}
+ .blStage,.blParts{max-width:100%;min-width:0}
+ .blKey{flex-wrap:wrap}
+}
+/* Official demonstration cards */
+.rcIntro,.rcWalk,.rcPlan{background:#f2f6fc;padding:14px 17px;border-radius:13px;color:#243f69}
+.rcIntro p,.rcCard li,.rcWalk p,.rcStop,.rcFine,.rcDose,.rcFeel{font-size:15px;line-height:1.7;margin:5px 0 0}
+.rcIntro p,.rcWalk p,.rcCard li{color:#394c64}
+.rcStop,.rcFine,.rcWalk a{font-size:13px;line-height:1.65;margin:9px 0;color:#626e82}
+.rcStop{color:#854f14}
+.rcCard{padding:19px 0 21px;border-bottom:1px solid var(--line)}
+.rcTitle,.rcLinks,.rcSource,.rcPlan>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rcTitle b{font-size:17px}
+.rcTitle span{font-size:13px;background:#e4f6f1;color:#096456;padding:3px 9px;border-radius:8px}
+.rcCard ol{padding:0 0 0 22px;margin:10px 0}
+.rcFeel{color:#264a88;font-size:14px}
+.rcDose,.rcSource span{font-size:13px;color:#64748b}
+.rcMovie,.rcSource{margin-top:14px}
+.rcLinks,.rcSource{font-size:14px;line-height:1.4}
+.rcLinks{margin-top:12px}
+.rcLoad .primary{font-size:15px;min-height:43px}
+.rcLoad iframe{width:100%;aspect-ratio:16/9;border:none;border-radius:10px;display:block}
+.rcPlan,.routinebody>.rcWalk{margin:14px 0;background:#f7f9fd}
+.rcPlan>div{justify-content:start;margin-top:10px}
+.rcPlan .softbtn{font-size:14px;min-height:35px;padding:7px 10px;background:white;border:1px solid #d5e1ff}
+.knOptions button span{display:flex;align-items:center;width:100%;justify-content:space-between;gap:4px}
+.knOptions button span svg{flex-shrink:0}
+.knOptions button{height:100%;justify-content:space-between}
+@media(max-width:490px){.knOptions{grid-template-columns:1fr 1fr}.knOptions button{padding:10px 11px;font-size:15px}.knOptions button span{font-size:13px}.rcTitle b{font-size:16px}}

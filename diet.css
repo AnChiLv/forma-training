@@ -1,0 +1,119 @@
+/* Nutrition uses the same controls and surfaces as the training planner. */
+.navcompact{display:none}
+.foodscope{--olive:#127566;--dim:#657187;min-width:0}
+.foodscope p{font-size:15px;line-height:1.68;margin:9px 0}
+.foodscope .foodfine,.foodscope small{color:var(--dim);font-size:13px}
+.foodscope input,.foodscope textarea,.foodscope select{max-width:100%;min-width:0}
+.foodscope .fields label,.foodfield,.manualEnergy label{font-size:14px;color:#45526a;display:flex;flex-direction:column;gap:5px}
+.foodfield,.manualEnergy{margin:12px 0}
+.foodfield input,.foodfield select,.manualEnergy input{width:100%;height:44px;box-sizing:border-box;color:var(--ink)}
+.foodscope .fields{margin:13px 0}
+.foodscope input[type=date],.foodscope input[type=time]{min-width:0;width:100%;height:44px}
+.foodscope input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+.foodscope .checkline{line-height:1.6;align-items:start}
+.foodscope .checkline input{margin-top:3px;flex:none}
+.foodscope details summary{padding:14px 0;color:var(--mid);font-size:15px}
+.foodscope details:not(:first-child){border-top:1px solid var(--line)}
+.foodscope .textbtn{min-height:36px}
+.foodhead{margin:0 0 9px}
+.foodhead .iconbtn{width:42px}
+.fooddateline{padding:2px 0 12px}.fooddateline>.row{gap:6px}.fooddateline .iconbtn{background:#fff;border:1px solid var(--line);border-radius:10px}
+.daypick{position:relative;font-size:16px;font-weight:600;line-height:38px;padding:0 5px}
+.daypick input{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}
+.daypick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.daypick:focus-within{outline:2px solid var(--blue)}
+.foodgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:20px}
+.foodgrid>*,.foodgrid>div>*,.foodgrid>aside>*{min-width:0}
+.foodgrid .card{padding:22px var(--pad)}
+.foodgrid .card+.card{margin-top:18px}
+.foodgrid h2{font-size:19px}
+.foodgrid .foodsummary{padding-top:25px}
+.foodtag{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:550}
+.foodtag span{background:var(--soft);color:#2c53be;border-radius:8px;font-size:13px;font-weight:550;padding:3px 8px}
+.energy{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--dim);font-size:16px;margin:6px 0}
+.energy strong{font-size:40px;letter-spacing:-1.5px;line-height:1.2;color:var(--ink);font-weight:700}
+.foodsummary .grow p{font-size:14px;color:var(--dim);margin:2px 0}
+.foodring{position:relative;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) var(--arc),#e8eefb 0);flex:none}
+.foodring>div{display:grid;place-items:center;color:var(--blue);font-weight:650;border-radius:50%;background:white;position:absolute;inset:8px;font-size:18px}
+.foodmacros{border-top:1px solid var(--line);padding-top:8px;margin-top:18px}
+.nutmeter{width:100%;display:grid;grid-template-columns:110px minmax(65px,1fr) 119px 14px;align-items:center;gap:12px;min-height:56px;padding:7px 0;text-align:left}
+.nutmeter .metername{font-size:15px;font-weight:550}
+.nutmeter .metername small{margin-left:5px;font-weight:400;font-size:12px}
+.nutmeter .meterline{display:grid;gap:6px;color:var(--dim);font-size:14px}
+.meterline b{color:var(--ink);font-size:16px}
+.meterline i{display:block;border-radius:10px;overflow:hidden;background:#edf1f7;height:5px}
+.meterline em{height:100%;display:block;background:var(--blue);border-radius:10px}
+.nutmeter .meterstate{text-align:right;color:var(--dim);font-size:14px}
+.nutmeter.good .meterstate{color:var(--olive)}.nutmeter.good em{background:#139d83}
+.nutmeter.high .meterstate,.nutmeter.low .meterstate{color:#915408}
+.nutmeter.high em{background:#d4872f}
+.nutmeter .icon,.mealrow>.icon{color:#8691a6}
+.nutmeter:hover,.mealrow:hover,.foodoption:hover{background:#f8faff}
+.mealactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mealactions button{min-height:46px;font-size:16px}
+.mealrow,.foodoption,.draftrow,.nsource{display:flex;width:100%;gap:14px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px;text-align:left}
+.mealrow small,.foodoption small,.draftrow small,.nsource small{display:block;margin-top:3px;overflow-wrap:anywhere}
+.mealrow .grow,.foodoption .grow,.draftrow .grow,.nsource span,.itemDetails summary,.parsedmeal p,.pastefood,.foodscope code{overflow-wrap:anywhere}
+.mealclock{color:var(--blue2);text-align:left}.mealclock small,.mealkcal small{font-size:13px}
+.mealkcal,.nsource b{white-space:nowrap;font-weight:600;text-align:right}
+.mealfoot{margin-top:13px;gap:6px}.mealfoot button{padding:8px 11px}
+.foodscope .mealempty{padding:14px 0 0;margin:0;border-top:1px solid var(--line)}
+.foodadvice h2+.icon{color:var(--blue)}
+.foodadvice p+p{padding-top:9px;border-top:1px solid #eef0f5}
+.timedose{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mid);padding:8px 0;gap:12px}
+.timedose b{color:var(--blue2)}.timedose span:last-child{margin-left:auto}
+.foodadvice .linkrow{font-size:15px;line-height:1.5}
+.foodscope .foodlead{font-size:18px;font-weight:600;color:var(--blue2)}
+.foodcalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0 23px}
+.foodcalendar button{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-radius:10px;color:var(--dim);background:#f7f8fb;font-size:13px}
+.foodcalendar b{font-size:16px;color:var(--ink)}.foodcalendar .isfull{background:#e1f6ee}.foodcalendar .isfull *{color:#106859}
+.foodscope td,.foodscope th{font-size:14px;white-space:normal;padding:10px 4px}
+.quickentry{display:flex;gap:8px;margin:12px 0 5px}
+.quickentry input{flex:1;min-width:0;padding:9px 10px;border-radius:10px;font-size:16px}
+.foodscope .parsemsg,.foodscope #dietError{color:#ad5205;font-size:14px}
+#dietError:empty,.parsemsg:empty{display:none}
+.draftrow{padding:10px 0}.draftrow .row{justify-content:space-between}
+.browsefoods{margin-top:12px;min-height:44px}
+.foodscope .foodfacts label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px;grid-template-rows:37px auto}
+.foodfacts label>input{grid-column:span 2}
+.foodfacts label>select{padding:0 9px;min-height:35px!important;height:35px;max-width:90px;font-size:14px!important}
+.foodfacts label>span{color:var(--dim);font-size:13px}
+.foodpreview,.mealnums{margin:14px 0;background:#f2f6ff;color:#234695;border-radius:12px;padding:14px;line-height:1.55;font-size:14px}
+.mealnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mealnums b{font-size:17px;display:block;margin-top:5px;overflow-wrap:anywhere}
+.mealnums small{font-size:12px;display:block}
+.fooditemfacts{display:grid;grid-template-columns:1fr 1fr;gap:9px 8px;font-size:14px;color:#3f5069}
+.pastefood{width:100%;height:118px;resize:vertical;font-size:16px;line-height:1.6}
+.foodscope code{display:block;padding:10px;background:var(--soft);color:#2449a0;border-radius:10px;white-space:normal}
+@media(max-width:1070px){.bar nav{gap:18px}.bar .navbtn{gap:5px;font-size:14px}.foodgrid{gap:14px}.nutmeter{grid-template-columns:86px minmax(70px,1fr) 105px 13px;gap:9px}.metername small{display:block}.nutmeter .metername small{margin:0}.foodscope .mealnums{padding:12px}}
+@media(min-width:761px) and (max-width:920px){.bar nav{gap:15px}.bar .navbtn{font-size:13px;gap:4px}.bar .navbtn svg{width:16px}.foodgrid{grid-template-columns:1.38fr 1fr}.foodgrid .card{padding:16px}.nutmeter{grid-template-columns:74px 1fr 98px 13px;gap:6px}}
+@media(max-width:760px){
+ .navfull{display:none}.navcompact{display:inline}.bar nav{gap:0}.bar .navbtn{font-size:13px;gap:2px}
+ .foodgrid{display:flex;flex-direction:column;gap:12px}.foodgrid>div,.foodgrid>aside{display:contents}
+ .foodgrid .card{padding:15px 16px;width:100%}.foodgrid .card+.card{margin-top:0}
+ .foodsummary{order:1}.mealstack{order:2}.foodadvice{order:3}.morefood{order:4}.foodadvice:nth-child(3){order:5}
+ .foodhead{margin:0 0 4px}.foodhead h1{font-size:23px}.foodhead .row{gap:7px}.foodhead .secondary{min-height:38px;padding:7px 11px}
+ .fooddateline{padding-bottom:7px;gap:5px}.fooddateline .iconbtn{width:32px}.daypick{font-size:15px;padding:0}
+ .fooddateline .textbtn{font-size:13px}.foodgrid h2{font-size:18px}.foodring{width:77px;height:77px}
+ .foodring>div{inset:7px;font-size:16px}.energy strong{font-size:34px}.energy{font-size:14px;gap:6px;margin:4px 0}
+ .foodmacros{margin-top:12px;padding-top:4px}.mealactions{margin-top:9px}
+ .nutmeter{grid-template-columns:74px minmax(62px,1fr) 96px 13px;gap:6px;min-height:53px}
+ .nutmeter .meterstate{font-size:13px}.nutmeter .meterline{font-size:13px;gap:4px}.nutmeter .metername{font-size:14px}
+ .nutmeter .metername small{display:inline;font-size:11px;margin-left:3px}
+ .morefood .metername small{display:block;margin:0!important}
+ .mealrow,.foodoption,.draftrow{gap:9px;padding:12px 0}
+ .mealrow .grow small{font-size:13px}.mealrow>.icon{display:none}.foodgrid .textbtn{font-size:14px}
+ .foodscope .fields{gap:10px}.foodscope .fields label{min-width:0}
+ .foodcalendar{gap:4px}.foodcalendar small{font-size:12px}
+ .foodscope td,.foodscope th{font-size:13px}.fooditemfacts{font-size:13px}
+ .foodscope .mealnums{padding:11px 9px;gap:5px}.foodscope .mealnums b{font-size:16px}.mealnums small{font-size:11px}
+ .foodscope .foodfacts label{font-size:13px}.foodscope .foodfacts label>select{padding:0 6px}
+ .mealactions button{padding:10px 7px;font-size:15px}
+ .foodscope .textbtn,.foodscope .iconbtn{min-height:40px}
+}
+@media(max-width:365px){
+ .foodgrid .card{padding:13px 12px}.nutmeter{grid-template-columns:64px minmax(53px,1fr) 86px;gap:6px}
+ .nutmeter .icon{display:none}.nutmeter .metername small{display:block;margin-left:0}
+ .nutmeter .meterstate{font-size:12px}.foodring{width:63px;height:63px}.energy strong{font-size:30px}
+ .foodhead h1{font-size:22px}.foodscope .foodfacts label{gap:2px}
+}
