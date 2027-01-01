@@ -9,15 +9,17 @@ const measures=(k,dates=Object.keys(db.daily).sort())=>dates.filter(d=>have(db.d
 const mean=(k,dates)=>{let m=measures(k,dates);return m.length?(m.reduce((s,x)=>s+x.v,0)/m.length).toFixed(1):'—'};
 const stats=(label,val,unit,desc='')=>`<div class="stat"><span>${label}</span><div><strong>${esc(val)}</strong><small>${unit}</small></div>${desc?'<small>'+desc+'</small>':''}</div>`;
 const getDayType=d=>{let m=db.daily[d];if(m?.type)return m.type;
- return byDate(d).map(r=>({P:'上肢',L:'上肢',D:'下肢',A:'下肢',B:'下肢',U:'上肢',V:'上肢',X:'核心',S:'恢复',T:'恢复',H:'恢复'})[r.code]).filter(Boolean).join('、')||'未记录'};
+ return byDate(d).map(r=>({P:'上肢',L:'上肢',D:'下肢',A:'下肢',B:'下肢',U:'上肢',V:'上肢',X:'核心',S:'恢复',T:'恢复',H:'恢复'})[r.code]).filter(Boolean).join('、')||(ShoulderDay.summary(d)?'肩部与胸椎练习':'未记录')};
 const setsFor=d=>byDate(d).reduce((sum,a)=>sum+completedSets(a,1),0)||db.daily[d]?.sets||'';
 function recentText(){
  let lines=[pretty(now())+' · 近 7 天记录（仅含已填写项目）'];
  for(let i=6;i>=0;i--){
   const d=day(now(),-i),m=db.daily[d]||{},a=byDate(d);
-  if(!a.length&&!Object.keys(m).length)continue;
+  const shoulder=ShoulderDay.summary(d);
+  if(!a.length&&!Object.keys(m).length&&!shoulder)continue;
   let parts=[getDayType(d),m.intensity&&m.intensity+'强度',setsFor(d)&&setsFor(d)+' 组',...['neck','hip','sit','sleep','wrist','legs','weight','waist'].map((k,i)=>have(m[k])?['肩颈紧','腰髋紧','最长坐','睡眠','手腕','下肢','体重','腰围'][i]+m[k]+['/10','/10',' 分钟',' 小时','','',' kg',' cm'][i]:''),m.memo].filter(Boolean);
   lines.push(d+' '+parts.join('，'));
+  if(shoulder)lines.push(shoulder);
   for(const r of a) lines.push(r.name+' '+r.lines.filter(m=>m.part===1&&m.done.length).map(m=>ex[m.id].name+' '+m.done.length+' 组'+m.done.filter(x=>x.reps||x.kg).map(x=>' '+(x.kg?x.kg+'kg ':'')+(x.reps?x.reps+x.unit:'')+(x.rir?' RIR'+x.rir:'')).join('')).join('，')+' '+r.memo)
  }
  if(db.meals?.length)lines.push(foodReviewText(now(),7));
@@ -37,7 +39,10 @@ actions.profile=()=>openPanel(()=>{
  return ['档案与设置',`<div class="profiletop"><span class="avatar">${I('person',26)}</span><div><h3>${esc(p.title||'通用训练版')}</h3><p>${esc(p.summary||'可直接浏览，或从本机文件导入私人计划。')}</p></div></div>
  <div class="row wrapline exportrow">${btn(I('file')+'导入档案或记录','import','','primary')}${btn(I('save',16)+'导出备份','export','','secondary')}</div>
  ${limited?`<div class="goalbar"><span>${esc(p.goals[0])}</span><span>${esc(p.goals[1])}</span></div>
- <article><section><h3>目前需要留意</h3><p>${esc(p.notes)}</p></section><section><h3>历史力量参考</h3><p>${esc(p.history)}</p></section></article>
+ <article>
+ ${p.measurements?`<section><h3>身高与体重来源</h3><p>${esc(p.measurements)}</p></section>`:''}
+ ${p.posture?`<section data-posture-summary><h3>动态体态记录</h3><p>${esc(p.posture)}</p>${db.local.poseLab?btn('查看体态轨迹 '+I('arrow',15),'go','posture','textbtn blue'):''}</section>`:''}
+ <section><h3>目前需要留意</h3><p>${esc(p.notes)}</p></section><section><h3>历史力量参考</h3><p>${esc(p.history)}</p></section></article>
  ${guideRows([guardGuide,'growth','principles'])}`:''}
  <div class="line"></div><h3>在 iPhone 上使用</h3>
  <p>用 Safari 打开网页版，点分享，选择“添加到主屏幕”，以网页 App 打开。先从主屏幕启动，再导入个人文件。Safari 与主屏幕的存储可能独立。</p>
@@ -90,6 +95,8 @@ function postureCard(code,sub,txt,id){
  <div class="row spread">${btn(sub+' '+I('next',14),'guide',id,'textbtn blue')}${btn(I('play',15)+'开始练习','start',code,'primary')}</div></section>`
 }
 pages.posture=()=>sectionTitle('体态与活动度','关注抬臂、下蹲和久坐后的舒适度，按当天状态调整。',btn(I('plus')+'记感受','log',now(),'secondary'))+
+ PoseLab.card()+
+ ShoulderDay.card(now())+
  `<div class="posturegrid">${postureCard('T','还能练推吗？','肩头靠前不等于关节异常。先轻松抬臂，结束后在相同姿势再试一次。','shoulder')}${postureCard('H','骨盆前倾怎么练？','留意起身时的腰髋感受。练习让腿在动、躯干保持稳定，无需一直刻意收腹。','pelvis')}</div>
  ${banner('只要正式训练已包括相同动作，就不必再加一轮。起卧时注意安全。')}
  <div class="dashboard"><section class="card padded infocard"><h2>14 天紧感观察</h2>${compareBlock()}</section><aside class="card padded"><h3>为什么拉伸了还会紧？</h3><p>摸着硬、自己觉得紧、关节活动受限是不同的情况。仅凭按摩手感无法确认筋膜粘连。</p>${btn('紧张原因与安全放松','go','muscles/relief','softbtn layerlink')}${guideRows(['tension','fasciaCare','back',guardGuide])}</aside></div>`;
@@ -108,12 +115,13 @@ function chart(){
 }
 actions.metric=id=>{metric=id;$('#chart').innerHTML=chart()};
 function dayHistory(){
- let dates=[...new Set([...Object.keys(db.daily).filter(d=>Object.keys(db.daily[d]).length),...db.training.map(r=>r.date)])].sort().reverse();
+ let dates=[...new Set([...Object.keys(db.daily).filter(d=>Object.keys(db.daily[d]).length),...db.training.map(r=>r.date),...ShoulderDay.dates()])].sort().reverse();
  return dates.map(d=>{
  const m=db.daily[d]||{},logs=byDate(d),sets=setsFor(d);
  const info=[getDayType(d)==='未记录'?'':getDayType(d),m.intensity&&m.intensity+'强度',sets&&sets+' 组',have(m.neck)&&'肩颈 '+m.neck,have(m.hip)&&'腰髋 '+m.hip,have(m.weight)&&m.weight+' kg',have(m.waist)&&'腰围 '+m.waist+' cm'].filter(Boolean).join(' · ');
  return `<div class="history"><div class="row spread"><b>${pretty(d)}</b>${ib('edit','编辑当天记录','log',d)}</div>
  <small>${esc(info)}</small><p>${esc(m.memo)}</p>
+ ${ShoulderDay.history(d)}
  ${logs.map(a=>`<details><summary>${a.name} · ${completedSets(a,1)} 组${a.partial?' · 部分完成':''}</summary>${a.lines.map(l=>`<p><b>${phaseLabels[l.part]} · ${ex[l.id].name}</b>　${l.done.length} / ${l.sets} 组</p><small>${l.done.map((z,i)=>{const val=[z.kg&&z.kg+' kg',z.reps&&z.reps+z.unit,z.rir&&'RIR '+z.rir].filter(Boolean);return val.length?'第 '+(i+1)+' 组　'+val.join(' · '):''}).filter(Boolean).join('<br>')}</small>`).join('')}<p>${esc(a.memo)}</p></details>`).join('')}</div>`
  }).join('')||'<p class="empty">保存一次训练或身体感受后，会出现在这里。</p>'
 }

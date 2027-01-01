@@ -54,7 +54,9 @@ async function read(id,signal){
   const axis=typeof Fibers!=='undefined'?Fibers.axis(k,m.side,b):[0,0,1];
   return {...m,i,verts,indices,dims,axis,mid:dims.map((v,j)=>b[j]+v*.5),radius:Math.hypot(...dims)*.5,min:b.slice(0,3)}
  });
- if(!data.athletic||!meshes.some(m=>m.part==='skin')||off!==buf.byteLength||meshes.length>1023||new Set(meshes.map(m=>m.k)).size!==valid.size)throw Error('Model data incomplete');
+ const complete=id==='shoulder' ? data.region==='shoulder'&&[110,269,290].every(k=>meshes.some(m=>m.k===k&&m.side==='r'))
+  : meshes.some(m=>m.part==='skin')&&new Set(meshes.map(m=>m.k)).size===valid.size;
+ if(!data.athletic||!complete||off!==buf.byteLength||meshes.length>1023)throw Error('Model data incomplete');
  return {meshes,triangles,id,blend:!!data.blend}
 }
 // Project a single ray through all structures. Hit testing does not depend on visible colours or picking textures.
@@ -98,7 +100,7 @@ function layers(model,cam,aspect,uv,fascia){
  return shell<0?hits:hits.slice(0,shell)
 }
 // No external textures or network dependency. Surface detail stays in anatomical coordinates.
-const surfaceVS=`#version 300 es
+const surfaceVS=rig=>`#version 300 es
 precision highp float;
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
@@ -109,13 +111,14 @@ uniform vec3 dims,origin,center;
 uniform vec3 scale;
 out vec3 point,worldN;
 out float ao,mat;
+${rig?.vertex||''}
 void main(){
  point=origin+position*dims;
  worldN=normal;ao=occlusion;mat=material;
- vec3 q=view*(point-center);
+ vec3 q=view*(${rig?'pose(point)':'point'}-center);
  gl_Position=vec4(q.x*scale.x,q.y*scale.y,-q.z*.29,1.-q.z*scale.z);
 }`;
-function surfaceFS(){
+function surfaceFS(rig){
  const fibers=typeof Fibers==='undefined'?`
  vec3 fiberAxisAt(vec3 p,vec3 a,float k){return a;}
  vec3 fiberDetail(vec3 p,vec3 n,vec3 axis,float pixel){return vec3(1.,0.,0.);}`:Fibers.glsl;
@@ -132,6 +135,7 @@ function surfaceFS(){
  uniform int fast;
  layout(location=0) out vec4 ink;
  layout(location=1) out vec4 label;
+ ${rig?.fragment||''}
  ${fibers}
  void main(){
   float key=info.x;
@@ -156,7 +160,7 @@ function surfaceFS(){
    float oblique=dot(T,normalize(vec3(-.33,.44,1.)));
    silk=pow(max(0.,1.-oblique*oblique),9.)*(.019+.049*tendon);
   }
-  vec3 N=normalize(view*wn);
+  vec3 N=normalize(view*${rig?'poseNormal(wn)':'wn'});
   if(N.z<0.)N=-N;
   vec2 eye=vec2(0.);
   if(portrait){
@@ -186,6 +190,7 @@ function surfaceFS(){
   if(info.w< -1.5)color=mix(vec3(.99,.82,.563),vec3(.999,.881,.702),mat>.5?1.:0.);
   if(ghost&&!portrait)color=info.w>1.5?vec3(.782,.802,.826):vec3(.83,.844,.858);
   if(picked)color=mix(vec3(.874,.147,.155),vec3(1.,.612,.59),tendon*.81);
+  ${rig?'color=paint(color,tendon,ao);':''}
   vec3 keyL=normalize(vec3(-.49,.68,.61));
   float lit=max(dot(N,keyL)*.72+.28,0.);
   float fill=max(dot(N,normalize(vec3(.78,.12,.56))),0.);
@@ -269,7 +274,7 @@ const compositeFS=`#version 300 es
   }
   frag=col;
  }`;
-function make(canvas){
+function make(canvas,rig=null){
  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
  if(!gl)throw Error('WebGL2 unavailable');
  const resources=[];
@@ -286,7 +291,7 @@ function make(canvas){
   const uniforms=Object.fromEntries(names.split(' ').map(n=>[n,gl.getUniformLocation(program,n)]));
   return {program,...uniforms}
  }
- const surf=link(surfaceVS,surfaceFS(),'view dims origin center scale info axis pixel fast aperture');
+ const surf=link(surfaceVS(rig),surfaceFS(rig),'view dims origin center scale info axis pixel fast aperture'+(rig?' '+rig.uniforms:''));
  const post=link(quadVS,compositeFS,'colors ids depths px meters invD selected fast');
  function upload(model){
   const vb=own('Buffer',gl.createBuffer()),ib=own('Buffer',gl.createBuffer()),arrays=[];
@@ -341,7 +346,7 @@ function make(canvas){
   const cw=canvas.clientWidth,ch=canvas.clientHeight;
   if(!cw||!ch)return;
   const mobile=cw<590;
-  const density=Math.min(Math.max(devicePixelRatio||1,1.7),mobile?2.5:2,Math.sqrt(2500000/(cw*ch)));
+  const density=state.density||Math.min(Math.max(devicePixelRatio||1,1.7),mobile?2.5:2,Math.sqrt(2500000/(cw*ch)));
   // Reuse the same framebuffer during motion. The simpler shader and smaller mesh reduce GPU load.
   resize(Math.max(2,Math.round(cw*density)),Math.max(2,Math.round(ch*density)));
   const {x,y,z,d,rotation}=basis(cam),hh=cam.span/2,hw=hh*width/height;
@@ -352,6 +357,7 @@ function make(canvas){
   gl.useProgram(surf.program);
   gl.uniformMatrix3fv(surf.view,false,rotation);gl.uniform3fv(surf.center,cam.center);gl.uniform3f(surf.scale,1/hw,1/hh,1/d);
   gl.uniform1f(surf.pixel,cam.span/height);gl.uniform1i(surf.fast,fast?1:0);
+  const prepare=rig?.bindPose(gl,surf,state);
   const select=state.selected,alone=state.mode==='solo',xray=state.mode==='xray',probe=state.mode==='probe';
   const cut=state.aperture;
   if(cut)gl.uniform3f(surf.aperture,cut.u*width,(1-cut.v)*height,cut.r*width/cw);
@@ -361,6 +367,7 @@ function make(canvas){
    const {vao,offset,type}=arrays[m.i];
    gl.bindVertexArray(vao);gl.uniform3fv(surf.origin,m.min);gl.uniform3fv(surf.dims,m.dims);gl.uniform3fv(surf.axis,m.axis);
    const id=m.k===-2?({skin:-2,eye:-3,iris:-4,pupil:-5}[m.part]||-2):m.k;
+   if(prepare)prepare(m);
    gl.uniform4f(surf.info,id,m.i,m.i===select||state.emphasis?.has(m.k)?1:0,style);
    gl.drawElements(gl.TRIANGLES,m.ni,type,offset);faces+=m.ni/3
   }
@@ -377,6 +384,8 @@ function make(canvas){
    if((!hands&&m.part==='hand')||(!feet&&m.part==='foot'))continue;
    if(m.i===select&&(alone||xray))continue;
    if(state.hidden.has(m.i)||(!state.fascia&&m.k>=314)||(alone&&m.k>=0))continue;
+   // Rest-pose boxes cannot reject parts articulated by an optional motion rig.
+   if(prepare){draw(m,0);continue}
    const dx=m.mid[0]-cam.center[0],dy=m.mid[1]-cam.center[1],dz=m.mid[2]-cam.center[2];
    const r=m.radius,scale=1-(dx*z[0]+dy*z[1]+dz*z[2]-r)/d;
    if(Math.abs(dx*x[0]+dy*x[1])-r>hw*scale||Math.abs(dx*y[0]+dy*y[1]+dz*y[2])-r>hh*scale)continue;

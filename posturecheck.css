@@ -1,0 +1,24 @@
+.pc-card{padding:18px 20px;margin-bottom:16px;min-width:0}
+.pc-card h3{font-size:18px;color:var(--ink)}
+.pc-card .pc-hint,#pcForm .pc-hint{margin:10px 0 0;font-size:14px;color:var(--mid);line-height:1.65}
+.pc-card .pc-pending{min-height:40px;margin-top:4px}
+.pc-grid{display:grid;grid-template-columns:1.1fr 1fr 1.1fr .86fr 16px;gap:6px;align-items:center;width:100%;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.5}
+.pc-head{margin-top:16px;font-size:13px;color:var(--mid);padding-bottom:6px}
+.pc-entry{display:block;width:100%;text-align:left;min-height:46px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink)}
+.pc-entry:hover{background:var(--bg)}
+.pc-entry .icon{color:var(--blue2)}
+.pc-entry small{display:block;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6;margin-top:5px;color:var(--mid)}
+.pc-card details{margin:2px 0 0}
+.pc-card summary{padding:8px 0;color:var(--blue2)}
+.pc-card .pc-tip{background:var(--soft);padding:12px 14px;border-radius:10px;margin-top:10px;font-size:14px;line-height:1.7;color:#24417b}
+#pcForm .pc-options{align-items:center}
+#pcForm .pc-options small{line-height:1.6;color:var(--mid)}
+#pcFeedback:not(:empty){margin-top:10px;color:#a43329}
+@media(max-width:760px){
+ .pc-card{padding:14px}
+ .pc-card h3{font-size:16px}
+ .pc-card .primary{padding:8px 12px;min-height:44px}
+ .pc-grid{gap:4px;font-size:13px;overflow-wrap:anywhere;grid-template-columns:1fr 1fr .98fr .92fr 14px}
+ .pc-head{font-size:12px}
+ #pcForm .pc-options{grid-template-columns:1fr}
+}

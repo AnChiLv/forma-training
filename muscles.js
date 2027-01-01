@@ -105,6 +105,7 @@ function detail(){
  return `<div id="mxDetail"><section class="card mxCard mxHero">
  <div class="mxTitle"><div><small>${family}　/　${a.layer}</small><h2>${a.name}</h2><p lang="en">${a.en}</p></div>${t>=0?btn(I('body',17)+'看配合','atlasTeamFor',a.id,'softbtn'):''}</div>
  ${trapChips(a)}
+ ${['7-0','1-1','1-2','1-3'].includes(a.id)?btn(I('play',16)+' 肩关节内旋与外旋 · 3D','go','anatomy/rotation','textbtn blue'):''}
  <div class="knToolbar">${a.id==="4-7"?"":btn("看 3D","dsBridge",a.id,"softbtn")}${btn(I("play",16)+" 看运动","knShow",a.id,"softbtn")}${btn("怎么放松","knRelax",a.id,"secondary")}${btn("健身动作对照","blOpen",a.exercise,"secondary")}</div>
  <div class="mxHeroGrid"><div id="mxPicture">${portrait(a)}</div>
  <div class="mxExplain">${Kinetics.render(a.id)}</div></div><div class="knLegend">示意图只演示一个运动方向或稳定作用，部分结构为透视。请用左侧或上方的解剖原图核对位置。</div><div class="mxLower knAnatomy"><div><h3>形态与走向</h3><p>${a.shape}</p><h3>主要作用</h3><p>${role}</p></div><div class="mxAttach">${[['起点',a.from],['止点',a.to]].map(([label,value])=>`<div><b>${label}</b><span>${value}</span></div>`).join('')}</div></div></section>
@@ -156,7 +157,7 @@ function body(){
  default:return atlasPage();
  }
 }
-pages.anatomy=()=>'<div class="mx avLanding">'+Volume.page()+'</div>';
+pages.anatomy=()=>location.hash==='#anatomy/rotation'?Shoulder.page():'<div class="mx avLanding">'+Volume.page()+'</div>';
 pages.muscles=()=>{
  const part=getPart();
  if(Object.hasOwn(entries,part)&&selected!==part){

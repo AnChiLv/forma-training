@@ -86,6 +86,7 @@ const navs={
 };
 function routeFor(k){
  if(!k||/^(?:anatomy|muscles\/explore)(?:\/|$)/.test(k))return 'anatomy';
+ if(/^posture\/(analysis|plan|check)$/.test(k))return 'posture';
  if(k.startsWith('muscles/'))return 'muscles';
  return Object.hasOwn(navs,k)?k:'plan'
 }
@@ -96,13 +97,16 @@ function navigation(){
  }).join('')
 }
 function layout(){
+ if(typeof PoseLab!=='undefined')PoseLab.stop();
  if(typeof Volume!=='undefined')Volume.release();
+ if(typeof Shoulder!=='undefined')Shoulder.release();
  $('#top').innerHTML=`<div class="bar wrap">${btn(logo,'go','','logo','aria-label="Forma 首页"')}
  <nav aria-label="主导航">${navigation()}</nav>
  ${btn('<span class="avatar">'+I('person',20)+'</span><span>'+(limited?'我的档案':'导入与设置')+'</span>'+I('down',14),'profile','','profilebtn','aria-label="档案与设置"')}</div>`;
  $('#bottom').innerHTML=`<div class="wrap row spread"><span>Forma · ${volatile?'本次数据仅临时保留':'记录保存在当前浏览器'}</span><div class="row">${btn('训练安全','guide','safety','textbtn')}${btn('参考资料','sources','','textbtn')}</div></div>`;
  document.title='Forma · '+navs[page][1];
- $app.innerHTML=(volatile?note('本地存储不可用，请在关闭页面前导出记录。'):'')+(db.active?btn(I('timer')+'<span>'+esc(db.active.name)+' · 训练中</span>继续训练 '+I('arrow',16),'resume','','resume'):'')+pages[page]();
+ const inReport=page==='posture'&&location.hash.startsWith('#posture/');
+ $app.innerHTML=(volatile?note('本地存储不可用，请在关闭页面前导出记录。'):'')+(db.active?btn(I('timer')+'<span>'+esc(db.active.name)+' · 训练中</span>继续训练 '+I('arrow',16),'resume','','resume'):'')+(inReport?PoseLab.screen():pages[page]());
 }
 function go(k){
  closePanels();

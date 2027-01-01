@@ -1,0 +1,171 @@
+/* Forma shoulder study · CC BY-SA 4.0 */
+.srSolo{margin:0;background:#f4f6f9}
+.srSolo main{width:min(1140px,94%);margin:0 auto;padding:clamp(18px,3.5vh,44px) 0 36px}
+#srLesson{--txt:#14273a;--mid:#52647a;--edge:#dce3eb;--accent:#ba4427;--wash:#fff0ea;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--txt);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#srLesson[data-dir="1"]{--accent:#145ea8;--wash:#e7f1ff}
+#srLesson:is([data-phase=turn],[data-phase=return],[data-phase=settled]) .srStory strong{color:#425872}
+#srLesson *,#srLesson *:before,#srLesson *:after{box-sizing:border-box}
+#srLesson :is(h1,h2,p){margin:0;letter-spacing:0}
+#srLesson :is(button,a){font:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#srLesson :is(button,a,summary,input){cursor:pointer}
+#srLesson :focus-visible{outline:3px solid #8db3ff;outline-offset:2px}
+#srLesson a{color:#1d5cb1}
+#srLesson button{background:transparent;border:1px solid transparent;color:var(--mid);font-size:14px;white-space:nowrap;border-radius:9px;min-height:36px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550;transition:background-color .15s}
+#srLesson svg{display:block;flex:none}
+#srLesson button:hover{background:#dae2ed66}
+#srLesson button[aria-pressed=true]{background:var(--wash);color:var(--accent)}
+#srLesson .srHeader,#srLesson .srName,#srLesson .srChoices,#srLesson .srBack,#srLesson .srLogo,.srStory,.srPaneHead,.srPaneHead>div,.srTransport,.srCaption,.srChips,.srKey>div{display:flex;align-items:center}
+#srLesson .srHeader{justify-content:space-between;gap:16px;margin-bottom:18px}
+#srLesson .srName{gap:21px}
+#srLesson .srLogo{font:750 25px Arial;letter-spacing:-1.15px;color:#171f30;gap:7px}
+.srLogo svg{width:30px}
+#srLesson h1{font-size:25px;line-height:1.3;font-weight:700;letter-spacing:-.5px;padding-left:21px;border-left:1px solid #ced6e2}
+#srLesson .srBack{gap:7px;font-size:15px;font-weight:600}
+#srLesson .srChoices{padding:4px;gap:4px;background:white;border:1px solid var(--edge);border-radius:13px}
+#srLesson .srChoices button{padding:0 20px;font-size:15px;min-height:38px}
+#srLesson button[data-sr=in][aria-pressed=true]{background:#bf4427;color:white}
+#srLesson button[data-sr=out][aria-pressed=true]{background:#175fad;color:white}
+#srLesson button[data-sr=auto][aria-pressed=true]{background:#eaf0fb;color:#26579b}
+.srSheet,.srRead{background:white;border:1px solid var(--edge);border-radius:19px;overflow:hidden;box-shadow:0 4px 18px #23385806}
+.srStory{gap:15px;padding:14px 24px;border-bottom:1px solid var(--edge)}
+.srStory strong{color:var(--accent);font-size:22px;letter-spacing:.05em}
+.srStory strong:before{content:'';display:inline-block;vertical-align:.1em;background:var(--accent);border-radius:100%;width:10px;height:10px;margin-right:11px}
+.srStory span[data-field=tip]{font-size:19px;font-weight:600}
+.srStory i{flex:1}
+.srStory .srGuide,.srStory .srHint{font-size:14px;color:var(--mid)}
+.srStory .srHint{border-left:1px solid var(--edge);padding-left:15px}
+.srStage{position:relative;display:grid;grid-template-columns:.965fr 1.035fr;background:#edf1f6}
+.srPane{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 47%,#fff 1%,#f4f7fa 61%,#e9eff5)}
+.srPane:before{content:'';position:absolute;inset:0;background:radial-gradient(#8499b440 .7px,transparent .8px) 0 0/19px 19px;mask-image:linear-gradient(90deg,#000b,transparent 32%,transparent 64%,#000b);pointer-events:none}
+.srPane+.srPane{border-left:1px solid #d5dee9}
+.srPaneHead{position:relative;padding:14px 18px 0;justify-content:space-between;gap:5px}
+#srLesson .srPaneHead h2{font-size:16px;display:flex;align-items:center;gap:8px;line-height:1.45}
+.srPaneHead h2 b{font-size:13px;color:#768ba0;font-weight:640;letter-spacing:.06em}
+.srPaneHead>div{background:#ffffffde;padding:2px;border:1px solid #dfe6ee;border-radius:10px;box-shadow:0 1px 4px #122f4f04}
+#srLesson .srPaneHead button{font-size:13px;padding:0 10px;min-height:31px;border-radius:7px}
+#srLesson .srPaneHead button[aria-pressed=true]{color:#243f5f;background:#e8eef6}
+#srLesson button[data-sr=reset]{border-left:1px solid var(--edge);border-radius:0 7px 7px 0;margin-left:3px}
+.srViewport{position:relative;height:clamp(340px,45svh,476px);isolation:isolate;overflow:hidden}
+.srViewport canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.srModel{cursor:grab}
+#srLesson .srModel:focus-visible{outline-offset:-4px}
+.srModel:active{cursor:grabbing}
+.srOverlay{pointer-events:none}
+.srLoad{position:absolute;inset:0;display:grid;place-items:center;background:#f5f8fb;color:var(--mid);text-align:center;padding:15px}
+.srLoad[hidden]{display:none}
+.srTransport{gap:16px;border-top:1px solid var(--edge);padding:15px 24px}
+#srLesson .srTransport button{background:white;border:1px solid var(--edge);border-radius:11px;height:40px;padding:0 12px;min-width:45px}
+#srLesson .srTransport button[aria-pressed=true]{background:#ecf2fa;color:#254d86;border-color:#cfdef0}
+#srLesson .srTransport button[data-sr=play]{background:#152e48;width:46px;height:46px;border-radius:50%;color:#fff;flex:none;border:0}
+.srTimeline{flex:1;min-width:0}
+.srCaption{justify-content:space-between;line-height:1.4;font-size:14px;font-weight:600}
+.srCaption output{font-size:17px;color:var(--accent);font-weight:700;min-width:38px;text-align:right}
+#srLesson input[type=range]{display:block;accent-color:var(--accent);width:100%;height:23px;margin:0;outline-offset:0;touch-action:pan-y}
+.srRead{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;padding:21px 24px;margin-top:16px}
+#srLesson .srRead h2{font-size:17px;font-weight:650;line-height:1.5}
+#srLesson .srRead p{font-size:15px;line-height:1.75;color:var(--mid)}
+#srLesson .srText p{margin:6px 0 15px}
+.srChips{gap:6px;flex-wrap:wrap}
+#srLesson .srChips button{font-size:13.5px;background:#f5f7fa;border:1px solid var(--edge);min-height:33px;padding:0 11px}
+#srLesson .srChips button[aria-pressed=true]{color:var(--accent);background:var(--wash);border-color:var(--accent)}
+.srKey{border-left:1px solid var(--edge);padding-left:24px}
+.srKey>div{gap:12px;margin-top:7px;align-items:flex-start}
+.srKey i{display:block;margin-top:5px;flex:none;width:24px;height:15px;border-radius:5px;background:var(--accent);position:relative}
+.srKey i:before{content:'';position:absolute;width:11px;height:2px;background:white;left:6px;top:6.5px}
+.srKey i:after{content:'';position:absolute;right:5px;top:4px;width:7px;height:7px;border:2px solid #fff;transform:rotate(45deg);border-bottom:0;border-left:0}
+.srKey .srArc{background:#536f8b}
+.srSources{padding:17px 4px 0;color:var(--mid);font-size:14px;line-height:1.8}
+#srLesson .srSources p{margin:10px 0;font-size:14px}
+#srLesson .srSources a{text-decoration:underline;text-underline-offset:3px}
+.avHeading .srEntry{color:#1a54bb;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;background:#eaf0ff;padding:8px 12px;border-radius:10px;margin-left:18px}
+@media(max-width:1030px){
+ #srLesson .srChoices button{padding:0 13px}
+ #srLesson .srPaneHead h2{font-size:15px}
+ #srLesson .srPaneHead button{padding:0 8px}
+ .srPaneHead{padding:12px 12px 0}
+ .srViewport{height:clamp(285px,36vw,358px)}
+ .srRead{gap:16px;padding:17px 18px;grid-template-columns:1.2fr 1fr}
+ .srKey{padding-left:15px}
+ .avHeading .srEntry{font-size:12px;padding:8px;margin-left:10px}
+}
+@media(max-width:780px){
+ .srSolo main{width:94%;padding-top:15px}
+ #srLesson .srName{gap:13px}
+ #srLesson h1{font-size:21px;padding-left:13px}
+ #srLesson .srChoices button{font-size:14px;padding:0 10px}
+ .srStory{padding:10px 15px;gap:10px}
+ .srStory .srHint{display:none}
+ .srTransport{gap:10px;padding:11px 15px}
+ .srRead{grid-template-columns:1fr}
+ .srKey{border-left:0;border-top:1px solid var(--edge);padding:13px 0 0}
+ .srViewport{height:32vw}
+}
+@media(max-width:700px){
+ #srLesson .srHeader{flex-direction:column;align-items:stretch;margin-bottom:10px;gap:11px}
+ #srLesson .srLogo{font-size:20px;gap:4px}
+ .srLogo svg{width:24px}
+ #srLesson .srName{gap:11px}
+ #srLesson .srBack{font-size:14px}
+ #srLesson h1{font-size:19px;padding-left:11px}
+ #srLesson .srChoices{padding:3px}
+ #srLesson .srChoices button{flex:1;min-height:34px}
+ .srStory strong{font-size:17px}
+ .srStory strong:before{width:8px;height:8px;margin-right:7px}
+ .srStory span[data-field=tip]{font-size:15px}
+ .srStory .srGuide{font-size:12px}
+ .srStory{padding:9px 12px;gap:8px}
+ .srSheet,.srRead{border-radius:14px}
+ .srStage{grid-template-columns:minmax(0,1fr)}
+ .srPane+.srPane{border:0;border-top:1px solid #d7e0ec}
+ #srLesson .srPaneHead h2{gap:5px;font-size:14px}
+ .srPaneHead h2 b{font-size:12px}
+ .srPaneHead{padding:7px 10px 0}
+ #srLesson .srPaneHead button{font-size:12px;min-height:28px;padding:0 8px}
+ .srViewport{height:clamp(164px,min(26svh,62vw),295px)}
+ .sr-detail .srViewport{height:clamp(180px,min(28svh,66vw),315px)}
+ .srTransport{gap:8px;padding:9px 10px}
+ #srLesson .srTransport button{min-width:34px;padding:0 8px;height:36px;border-radius:9px;font-size:13px}
+ #srLesson .srTransport button[data-sr=play]{width:38px;height:38px}
+ .srCaption{font-size:13px}
+ .srCaption output{font-size:15px;min-width:28px}
+ .srRead{padding:14px;margin-top:12px}
+ #srLesson .srRead h2{font-size:15px}
+ #srLesson .srRead p{font-size:14px}
+ #srLesson .srText p{margin:6px 0 10px}
+ .srChips{gap:7px}
+ #srLesson .srChips button{font-size:13px;padding:0 9px;min-height:32px}
+}
+@media(max-width:370px){
+ .srStory .srGuide{font-size:11px}
+ .srStory{gap:5px;padding:9px}
+ #srLesson .srPaneHead button{padding:0 6px}
+ #srLesson .srChoices button{padding:0 5px}
+ .srCaption{font-size:11px}
+ #srLesson .srPaneHead h2{font-size:13px}
+ .srPaneHead{padding:6px 6px 0}
+ .srTransport{gap:6px;padding:8px}
+}
+@media(max-width:820px){
+ .avHeading .srEntry{font-size:13px}
+}
+/* Keep the same orientation for both moment-arm sketches. */
+#srLesson section{margin:0}
+#srLesson .srForce{margin:16px 0 0;padding:20px 24px;background:white;border:1px solid var(--edge);border-radius:18px}
+#srLesson .srForce h2{font-size:18px}
+#srLesson .srForce p{font-size:15px;line-height:1.65;color:var(--mid);margin:6px 0 12px}
+#srLesson .srForce small{display:block;margin-top:10px;font-size:13px;line-height:1.7;color:#5a6d82}
+.srForcePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.srForce figure{margin:0;background:#f5f8fb;padding:16px 0 2px;border-radius:14px}
+.srForce figcaption{color:var(--force);font-size:17px;font-weight:650;text-align:center}
+.srForce svg{width:100%;max-height:267px}
+.srForce[data-returning=true] :is(.srForceLine,.srForceHead,.srForceDir){visibility:hidden}
+@media(max-width:700px){
+ #srLesson .srForce{margin-top:12px;padding:14px;border-radius:14px}
+ #srLesson .srForce h2{font-size:16px}
+ #srLesson .srForce p{font-size:14px}
+ .srForcePair{grid-template-columns:1fr}
+ .srForce figcaption{font-size:15px}
+ .srForce figure{padding-top:11px}
+ #app .srViewport{height:clamp(150px,min(23svh,61vw),286px)}
+ #app .sr-detail .srViewport{height:clamp(170px,min(25svh,64vw),304px)}
+}

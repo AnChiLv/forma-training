@@ -52,6 +52,13 @@ function cleanLocal(raw){
  const p=raw.profile;
  const result={profile:{...safeObj(p,['title','summary','notes','history','nutrition']),goals:[safe(p.goals[0]),safe(p.goals[1])]},sources:{},restrictions:{},history:{},plans:{},guides:[]};
  if(raw.liftRefs)result.liftRefs=cleanLifts(raw.liftRefs);
+ if(raw.shoulderDaily)result.shoulderDaily=ShoulderDay.validate(raw.shoulderDaily);
+ if(raw.poseLab!=null)result.poseLab=PoseLab.validate(raw.poseLab);
+ if(p.measurementDate!=null){
+  ensure(validDate(p.measurementDate)&&Number.isFinite(p.height)&&p.height>=50&&p.height<=270&&Number.isFinite(p.weight)&&p.weight>=10&&p.weight<=500);
+  result.profile.measurementDate=p.measurementDate
+ }
+ for(const k of ['measurements','posture'])if(p[k]!=null)result.profile[k]=safe(p[k]);
  for(const k of ['age','height','weight'])if(Number.isFinite(p[k]))result.profile[k]=p[k];
  for(const [id,v] of Object.entries(raw.restrictions)){
   if(!Object.hasOwn(ex,id))continue;
@@ -82,17 +89,35 @@ function cleanLocal(raw){
  ensure(result.guides.some(g=>g.id==='wrist'));result.rotation=cleanRotation(raw.rotation,result.plans);return result
 }
 
+// An updated private profile may be applied on a device with its own workout history.
+// Do not replace training rules, local edits or meal settings with template defaults.
+function mergeMeasurements(raw,merged){
+ if(raw?.profile?.measurementDate==null&&raw?.poseLab==null)return;
+ const incoming=cleanLocal(raw),current=merged.local;
+ const date=incoming.profile.measurementDate;
+ if(date&&(date>=(current.profile.measurementDate||''))){
+  for(const k of ['height','weight','measurementDate','summary','measurements','posture']){
+   if(incoming.profile[k]!=null)current.profile[k]=incoming.profile[k]
+  }
+  merged.profile=current.profile;
+  const growth=incoming.guides.find(g=>g.id==='growth');
+  if(growth)current.guides=current.guides.map(g=>g.id==='growth'?growth:g)
+ }
+ if(incoming.poseLab&&(!current.poseLab||date>=(current.profile.measurementDate||'')))current.poseLab=incoming.poseLab
+}
 function readBackup(o){
  ensure(o.schema===1&&Array.isArray(o.training)&&Array.isArray(o.saved));
  const merged=structuredClone(db);
+ const updatingTemplate=limited&&o.local?.profile?.measurementDate&&o.rotationChanged!==true;
  if(!merged.liftRefs&&(o.liftRefs||o.local?.liftRefs))merged.liftRefs=cleanLifts(o.liftRefs??o.local.liftRefs);
+ if(limited&&o.local)mergeMeasurements(o.local,merged);
  if(o.local&&!limited){
   ensure(!merged.active);
   merged.local=cleanLocal(o.local);merged.profile=merged.local.profile;
   merged.daily={...merged.local.history,...merged.daily};merged.custom={};merged.venues={};
   merged.rotation=cleanRotation(o.rotation||o.local.rotation,merged.local.plans);
   merged.rotationChanged=o.rotationChanged===true
- }else if(o.rotation&&(!limited||o.local)&&!merged.rotationChanged){
+ }else if(o.rotation&&(!limited||o.local)&&!merged.rotationChanged&&!updatingTemplate){
   merged.rotation=cleanRotation(o.rotation,merged.local?.plans||{});
   merged.rotationChanged=o.rotationChanged===true
  }
@@ -137,6 +162,8 @@ function readBackup(o){
  }
  merged.saved=[...new Set([...db.saved,...o.saved.filter(id=>Object.hasOwn(ex,id))])];
  if(!merged.observe&&o.observe){ensure(validDate(o.observe));merged.observe=o.observe}
+ ShoulderDay.merge(o,merged);
+ PostureCheck.merge(o,merged);
  mergeNutrition(o,merged);
  return merged
 }
@@ -151,12 +178,16 @@ document.addEventListener('change',async e=>{
  try{
   ensure(file&&file.size<=6000000);
   const value=JSON.parse(await file.text());if(e.target.files[0]!==file||!e.target.isConnected)return;
-  pendingBackup=readBackup(value);msg.textContent=(!limited&&value.local?'已识别私人档案，将打开个人计划。':'')+'可新增 '+(pendingBackup.training.length-db.training.length)+' 次跟练、'+(pendingBackup.meals.length-db.meals.length)+' 餐。合并后共 '+Object.keys(pendingBackup.daily).length+' 天身体记录。';b.disabled=false
+  pendingBackup=readBackup(value);
+  const accepted=value.local?.poseLab&&pendingBackup.local?.poseLab&&value.local.profile?.measurementDate===pendingBackup.profile.measurementDate;
+  msg.textContent=(!limited&&value.local?'已识别私人档案，合并后会启用个人限制并替换通用排课和动作编辑。':'')+(accepted?'包含身高、体重与动态体态记录。':'')+'可新增 '+(pendingBackup.training.length-db.training.length)+' 次跟练、'+(pendingBackup.meals.length-db.meals.length)+' 餐。合并后共 '+Object.keys(pendingBackup.daily).length+' 天身体记录。';b.disabled=false
  }catch{msg.textContent='无法读取。请选择完整的 Forma JSON 记录文件。'}
 });
 actions.merge=()=>{
  if(!pendingBackup||db.active)return;
  const before=db;db=pendingBackup;
  if(!save()){db=before;$('#importPreview').textContent='本地存储不可用，未合并。';return}
- pendingBackup=null;if(db.local&&!limited){location.reload();return}closePanels();layout();toast('记录已合并')
+ pendingBackup=null;
+ if(db.local&&(!limited||(!window.OFFLINE_CONFIG&&db.local.profile.measurementDate!==before.local?.profile?.measurementDate))){location.reload();return}
+ closePanels();layout();toast('记录已合并')
 };

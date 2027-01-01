@@ -50,6 +50,7 @@ function prepare(){
   const count=steps.filter(s=>s.ramp).length;
   if(count)notes.push('每个负重动作前穿插试做，共 '+count+' 组，不计入正式组');
  }
+ steps=ShoulderDay.credit(steps,notes);
  const onlyBalance=key==='D'&&steps.every(m=>m.part!==1||m.id==='balance');
  if(onlyBalance)notes.push('只剩平衡练习，建议关闭后选择居家版');
  const blocked=yes('redFlag')||!steps.some(m=>m.part===1);

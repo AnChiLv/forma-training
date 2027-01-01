@@ -862,7 +862,7 @@ function credits(){
 function page(){
  requestAnimationFrame(mount);
  return `<div class="avWrap">
- <header class="avHead"><div class="avHeading"><h1>3D 解剖</h1><span>点选肌肉 · 拖动旋转 · 双指缩放</span></div><nav id="avRegions" aria-label="按身体部位浏览">${views.map((v,i)=>btn(v.label,'avRegion',i,'avRegion','aria-pressed="false" disabled')).join('')}</nav></header>
+ <header class="avHead"><div class="avHeading"><h1>3D 解剖</h1><a class="srEntry" href="#anatomy/rotation">${I('play',14)}肩关节内旋与外旋</a></div><nav id="avRegions" aria-label="按身体部位浏览">${views.map((v,i)=>btn(v.label,'avRegion',i,'avRegion','aria-pressed="false" disabled')).join('')}</nav></header>
  <section class="avGrid card">
   <div id="avView">
    <canvas id="avCanvas" tabindex="0" aria-label="三维解剖模型，可拖动旋转、双指缩放或点选肌肉。键盘方向键旋转，加减号缩放。"></canvas>
@@ -889,5 +889,5 @@ function page(){
  <section class="avBottom card"><div id="avGuide"></div><div id="avGuideNote"></div></section>
  ${credits()}</div>`
 }
-return {page,release}
+return {page,release,loadModel}
 })();

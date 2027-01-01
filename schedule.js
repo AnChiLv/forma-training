@@ -241,7 +241,7 @@ function cycleBar(){
  return `<div class="cyclebar row spread"><div>${btn(I('layers',16)+r.length+' 天 · 三练总览','cycleOverview','','textbtn blue')}<span>${sequence(r)}</span></div>${btn(r.legGap?'腿间隔 ≥7 天':'每轮一次腿','schedule','','textbtn gaplabel')}</div>${entry?.reason?note(entry.reason):''}`
 }
 const profilePrompt=()=>limited?'':btn(I('person',18)+'<span>通用示例 · 尚未应用个人限制</span><b>导入计划</b>','import','','importbar');
-pages.plan=()=>weekBlock()+cycleBar()+profilePrompt()+(pastReport(current)?historical(current):thisDay().items.length?trainingBlock(codeFor(current),thisDay()):restBlock(codeFor(current),thisDay()));
+pages.plan=()=>weekBlock()+cycleBar()+profilePrompt()+ShoulderDay.card(current)+(pastReport(current)?historical(current):thisDay().items.length?trainingBlock(codeFor(current),thisDay()):restBlock(codeFor(current),thisDay()));
 actions.date=d=>{current=d;phase=1;layout();$('.weekstrip .picked')?.scrollIntoView({behavior:'instant',block:'nearest',inline:'center'})};
 actions.week=n=>actions.date(day(current,+n));
 actions.phase=i=>{phase=+i;layout()};
@@ -275,6 +275,7 @@ function splitView(){
  ${limited?`<div class="segments splitmode">${['免握安排','常规参考'].map((v,i)=>btn(v,'splitMode',i,protect===(i===0)?'selected':'','aria-pressed="'+(protect===(i===0))+'"')).join('')}</div>
  <p class="splitintro">${protect?'保护期暂缓负重推胸。徒手 W 和 T 提臂练控制。选「常规参考」查看卧推、下拉、划船及深蹲硬拉。':'仅供复评获准后参考。负重推拉、架杠、抓握及撑手仍受限制，切换此页不会更改跟练。'}</p>`:''}
  <div class="splittotals">${totals}</div>
+ ${ShoulderDay.overview(current)}
  <p class="splitintro">上排为每轮组数，下排按 7 天折算。按主要部位计一次，不计热身和平衡。腿部合计覆盖多块肌肉。${protect?'含可选及徒手控制组，强度与常规版不同。':'划船也用到肩后束，不重复计组。'}${rule.legGap?'腿日间隔至少 7 天，部分轮次会顺延。':''}</p>
  ${btn((protect?'约 13RM 做 10 次，至少留 3 次。':'约 12–13RM 做 10 次，留 2–3 次。')+'查看选重方法','guide','dose','textbtn blue rmhelp')}
  ${protect?'':`<div class="liftbar">${btn(I('weight',17)+(heavyLifts.some(k=>liftData()[k])?'修改试重参考':'填入三大项重量'),'liftSettings','','secondary')}${btn('每周要练满 10 组吗？','guide','volumePlan','textbtn blue')}</div>
