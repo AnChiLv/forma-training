@@ -98,6 +98,7 @@ function navigation(){
 }
 function layout(){
  if(typeof PoseLab!=='undefined')PoseLab.stop();
+ if(typeof PoseBody!=='undefined')PoseBody.release();
  if(typeof Volume!=='undefined')Volume.release();
  if(typeof Shoulder!=='undefined')Shoulder.release();
  $('#top').innerHTML=`<div class="bar wrap">${btn(logo,'go','','logo','aria-label="Forma 首页"')}

@@ -10,7 +10,8 @@ const PoseLab=(()=>{
  const tabNames={analysis:'动作分析',plan:'练习计划',check:'复测记录'};
  const tabs=Object.keys(tabNames);
  const tab=()=>tabs.find(k=>location.hash==='#posture/'+k)||'analysis';
- let clip=0,step=0,section=0,overlay=false,joints=true,timer=0,rate=.5;
+ let clip=2,step=0,section=0,overlay=false,joints=true,timer=0,anim=0,rate=.5,solid=true;
+ const in3d=()=>solid&&!!model()?.fit3d;
  function validate(o){
   const list=(a,lo,hi)=>{ensure(Array.isArray(a)&&a.length>=lo&&a.length<=hi);return a};
   const fields=(r,keys,max=500)=>Object.fromEntries(keys.split(' ').map(k=>[k,plain(r[k],max)]));
@@ -41,10 +42,21 @@ const PoseLab=(()=>{
    });
    return {...fields(c,'name title seen limit tryNext sample left right'),section:num(c.section,0,sections.length-1),focus:num(c.focus,0,frames.length-1),frames}
   });
-  return {format:1,entered:o.entered,height:value(o.height,1,300),weight:value(o.weight,1,700),
+  const data={format:1,entered:o.entered,height:value(o.height,1,300),weight:value(o.weight,1,700),
    ...fields(o,'summary caution method',1000),clips,sections,refs}
+  if(o.fit3d!=null){
+   const f=o.fit3d,n=clips.length;
+   const aligned=(a,parse)=>list(a,n,n).map((track,i)=>{
+    const count=clips[i].frames.length;return list(track,count,count).map(parse)
+   });
+   data.fit3d={shape:list(f.shape,6,6).map(v=>value(v,.01,3)),
+    tracks:aligned(f.tracks,row=>list(row,6,6).map((v,i)=>value(v,i===5?-2:-360,i===5?2:360))),
+    lean:aligned(f.lean,v=>value(v,-2,2))}
+  }
+  return data
  }
  function stop(){
+  cancelAnimationFrame(anim);anim=0;
   clearTimeout(timer);timer=0;
   const b=find('[data-ps="play"]');if(b)b.textContent='播放'
  }
@@ -94,17 +106,28 @@ const PoseLab=(()=>{
   if(!m)return `<section class="card ps-empty"><div><h3>动态体态档案</h3><p>从设备导入带有姿态模型的私人档案，即可回放动作、查看个人计划和记录复测。数据保存在当前浏览器。</p></div>${btn('导入私人档案','import','','secondary')}</section>`;
   return `<section class="card ps-home"><div class="ps-preview">${m.clips.slice(0,2).map(c=>picture(c,c.focus,true)).join('')}</div>
    <div><small>${safe(m.entered)} 录入　·　${m.height} cm　·　${m.weight} kg</small><h2>我的动态体态</h2><p>${safe(m.summary)}</p>
-   <div class="ps-links">${jump('analysis','回看 '+m.clips.length+' 段动作')+jump('plan','练习计划','softbtn')+jump('check','记录复测','secondary')}</div></div></section>`
+   <div class="ps-links">${jump('analysis',m.fit3d?'查看我的三维体态':'回看 '+m.clips.length+' 段动作')+jump('plan','练习计划','softbtn')+jump('check','记录复测','secondary')}</div></div></section>`
  }
  function controls(c){
   return `<div class="ps-video">
-   <div class="ps-stage"><span class="ps-tc">${time(c.frames[step][0])} s</span><span class="ps-view">${safe(c.name)}</span>
+   ${in3d()?PoseBody.panel(picture(c,step,true),time(c.frames[step][0])):`<div class="ps-stage"><span class="ps-tc">${time(c.frames[step][0])} s</span><span class="ps-view">${safe(c.name)}</span>
     ${picture(c,step)}
     <button data-ps="overlay" aria-pressed="${overlay}">起始轮廓</button><button data-ps="joints" aria-pressed="${joints}">关节点</button>
-   </div>
+   </div>`}
    <div class="ps-controls"><div class="ps-seek"><span>${time(c.frames[0][0])}</span><input type="range" aria-label="逐帧查看动作" min="0" max="${c.frames.length-1}" value="${step}"><span>${time(c.frames.at(-1)[0])} s</span></div>
     <div class="ps-play"><button data-ps="play">播放</button><button data-ps="prev" aria-label="上一帧">‹</button><button data-ps="next" aria-label="下一帧">›</button><button data-ps="focus">关键帧</button><button data-ps="rate" aria-label="切换播放速度">${rate}×</button></div>
    </div></div>`
+ }
+ function readout(c,k){
+  const [t,p]=c.frames[k];
+  const angle=(a,b)=>!a||!b?'—':Math.round(Math.atan2(Math.abs(b[0]-a[0]),b[1]-a[1])*180/Math.PI)+'°';
+  const tilt=p[0]&&p[1]?(Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0])*180/Math.PI).toFixed(1)+'°':'—';
+  const side=[3,5,7,8].includes(clip);
+  const u=clip===5?1:0;
+  const stats=side?[['近侧上臂',angle(p[u],p[2+u])],['近侧前臂',angle(p[2+u],p[4+u])]]:[['肩线',tilt],['画面左上臂',angle(p[0],p[2])],['画面右上臂',angle(p[1],p[3])]];
+  return `<header>视频投影<span>${time(t)} s</span></header>`+(clip===6?'<p>转身时遮挡较多，本段只对照轮廓，不显示角度。</p>':
+   `<div>${stats.map(([label,n])=>`<span>${label}<b>${n}</b></span>`).join('')}</div>
+   <p>${side?'':'肩线相对水平，右端低为正。'}臂段相对竖直向下计角。缺失点留空，转动模型不改变原片读数。</p>`)
  }
  function explain(c){
   const stat=c.sample?`<div class="ps-angles"><div><b>高位的上臂投影角</b><small>${safe(c.sample)}</small></div><div><small>画面左</small><strong>${safe(c.left)}</strong></div><div><small>画面右</small><strong>${safe(c.right)}</strong></div></div><p class="ps-key">肩到肘的连线相对画面竖直向下的角度。仅供同机位复拍对照。</p>`:'';
@@ -112,6 +135,7 @@ const PoseLab=(()=>{
   <h4>这段能判断到哪里</h4><p>${safe(c.limit)}</p>
   <div class="ps-action"><h4>下次这样试</h4><p>${safe(c.tryNext)}</p>
    <button class="textbtn blue" data-ps="recommend">查看「${safe(model().sections[c.section].title)}」 →</button></div>
+  ${in3d()?`<div class="pb-readout">${readout(c,step)}</div>`:''}
   </article>`
  }
  // Relative to image vertical. Back and front are ordered by screen side in the local model.
@@ -139,8 +163,10 @@ const PoseLab=(()=>{
  function px(c,i){return 36+360*i/(c.frames.length-1)}
  function analysis(m){
   const c=m.clips[clip];
+  if(in3d())queueMicrotask(()=>{if(in3d())PoseBody.mount(m,clip,step)});
   return `<div class="ps-analysis"><nav class="ps-clips" aria-label="动作片段">${m.clips.map((x,i)=>`<button data-ps="clip" data-index="${i}" aria-pressed="${i===clip}"><span>${two(i+1)}</span>${safe(x.name)}</button>`).join('')}</nav>
-  <div class="ps-body">${controls(c)+explain(c)}</div></div>
+  <div class="ps-body ${in3d()?'pb-mode':''}">${controls(c)+explain(c)}</div>
+  ${in3d()?PoseBody.notes(m,clip):''}</div>
   <div class="ps-take"><strong>本次重点</strong><p>${safe(m.summary)}</p></div>${armPlot(c)}`
  }
 
@@ -168,21 +194,30 @@ const PoseLab=(()=>{
   if(!m)return '<a href="#posture">‹ 返回体态页</a>'+card();
   if(clip>=m.clips.length)clip=0;
   if(section>=m.sections.length)section=0;
+  solid=!!m.fit3d;
   step=m.clips[clip].focus;
   return `<div class="ps-root">
    <header class="ps-top"><div>${snapshot?'<a href="../Forma.html#posture">Forma　/　离线报告</a>':'<a href="#posture">‹　体态与活动度</a>'}
-   <h1>动态体态档案</h1></div><div class="ps-info"><div>${m.height} <span>cm</span>　${m.weight} <span>kg</span></div><small>${safe(m.entered)} 录入　·　个人档案</small></div></header>
+   <h1>${m.fit3d?'我的三维体态':'动态体态档案'}</h1></div><div class="ps-info"><div>${m.height} <span>cm</span>　${m.weight} <span>kg</span></div><small>${safe(m.entered)} 录入　·　个人档案</small></div></header>
    <nav class="ps-tabs" aria-label="体态档案">${tabs.map(k=>`<a href="#posture/${k}" ${k===cur?'aria-current="page"':''}>${k==='check'&&snapshot?'复测方法':tabNames[k]}</a>`).join('')}</nav>
+   ${m.fit3d&&cur==='analysis'?`<div class="pb-switch"><div><button data-ps="solid" aria-pressed="true">三维模型</button><button data-ps="flat" aria-pressed="false">二维剪影</button></div><span>${m.clips.length} 段视频动作　·　${m.clips.reduce((n,c)=>n+c.frames.length,0)} 帧</span></div>`:''}
    <section class="ps-content">${cur==='analysis'?analysis(m):cur==='plan'?plan(m):check(m)}</section>
    <details class="ps-sources"><summary>模型说明与参考资料</summary><p>${safe(m.method)}</p>
    <p>练习量按本次试用计划设定，不能据此诊断。资料链接用于核对动作、判读边界与就医提示。</p>
-   <div>${m.refs.map(r=>`<a target="_blank" rel="noopener noreferrer" href="${safe(r.url)}">${safe(r.name)} ↗</a>`).join('')}</div></details>
+   ${m.fit3d?PoseBody.credits:''}<div>${m.refs.map(r=>`<a target="_blank" rel="noopener noreferrer" href="${safe(r.url)}">${safe(r.name)} ↗</a>`).join('')}</div></details>
    </div>`
  }
  function refresh(){
   const m=model(),body=find('.ps-content'),el=body.querySelector('nav');
   const pos=el?.scrollLeft||0;
+  const stage=in3d()?find('#pb-stage'):null;
   body.innerHTML=tab()==='plan'?plan(m):analysis(m);
+  if(stage){
+   find('#pb-stage').replaceWith(stage);
+   const c=m.clips[clip];
+   stage.querySelector('.pb-ref svg').outerHTML=picture(c,step,true);
+   stage.querySelector('.ps-tc').textContent=time(c.frames[step][0])+' s'
+  }
   const nav=body.querySelector('nav'),active=nav.querySelector('[aria-pressed=true]');
   nav.scrollLeft=pos;
   const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();
@@ -192,16 +227,35 @@ const PoseLab=(()=>{
  function show(i){
   const c=model().clips[clip],target=find('.ps-draw');if(!target)return stop();
   step=Math.min(Math.max(0,i),c.frames.length-1);
-  target.innerHTML=frame(c,step);
+  target.innerHTML=frame(c,step,in3d());
+  if(in3d()){
+   find('.pb-readout').innerHTML=readout(c,step);
+   PoseBody.setFrame(step,!!anim)
+  }
   find('.ps-seek input').value=step;
   find('.ps-tc').textContent=time(c.frames[step][0])+' s';
   find('.ps-now')?.setAttribute('d','M'+px(c,step)+' 15V105');
  }
  function play(){
-  if(timer)return stop();
+  if(timer||anim)return stop();
   const c=model().clips[clip],end=c.frames.length-1;
   if(step===end||step===c.focus)show(0);
   find('[data-ps="play"]').textContent='暂停';
+  if(in3d()){
+   let then=performance.now(),t=c.frames[step][0];
+   const tick=now=>{
+    if(!find('#pb-stage'))return stop();
+    t+=Math.max(0,now-then)*rate;then=now;
+    let n=step;
+    while(n<end&&t>=c.frames[n+1][0])n++;
+    if(n!==step)show(n);
+    if(n===end)return stop();
+    const f=n+(t-c.frames[n][0])/(c.frames[n+1][0]-c.frames[n][0]);
+    PoseBody.setFrame(f,true);
+    anim=requestAnimationFrame(tick)
+   };
+   anim=requestAnimationFrame(tick);return
+  }
   const next=()=>{
    if(step>=end||!find('.ps-video'))return stop();
    timer=setTimeout(()=>{show(step+1);next()},Math.max(32,(c.frames[step+1][0]-c.frames[step][0])/rate))
@@ -218,6 +272,12 @@ const PoseLab=(()=>{
   if(act==='play')return play();
   if(act==='rate'){rate=rate===.5?1:rate===1 ? .25 : .5;b.textContent=rate+'×';return}
   stop();
+  if(act==='solid'||act==='flat'){
+   if(solid===(act==='solid'))return;
+   solid=act==='solid';if(!solid)PoseBody.release();
+   for(const k of ['solid','flat'])find('[data-ps='+k+']').setAttribute('aria-pressed',String(k===act));
+   return refresh()
+  }
   if(act==='clip'){clip=n;step=model().clips[clip].focus;return refresh()}
   if(act==='part'){section=n;return refresh()}
   if(act==='recommend'){section=model().clips[clip].section;location.hash='posture/plan';return}
@@ -226,7 +286,7 @@ const PoseLab=(()=>{
   show(act==='prev'?step-1:act==='next'?step+1:act==='focus'?model().clips[clip].focus:step)
  });
  function openReport(){
-  const draw=()=>{stop();find('#poseReport').innerHTML=screen();window.scrollTo(0,0)};
+  const draw=()=>{stop();PoseBody.release();find('#poseReport').innerHTML=screen();window.scrollTo(0,0)};
   window.addEventListener('hashchange',draw);draw()
  }
  return {card,screen,validate,openReport,stop}
